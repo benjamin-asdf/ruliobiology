@@ -1,0 +1,337 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='WolframEngine 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       160,          7]
+NotebookDataLength[     11993,        327]
+NotebookOptionsPosition[      8835,        263]
+NotebookOutlinePosition[      9228,        279]
+CellTagsIndexPosition[      9185,        276]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Gaps in the lifetime spectrum", "Title",ExpressionUUID->"185b7273-c0c6-4b64-8714-dcbe34d48042"],
+
+Cell["\<\
+Re-cooking a loose thread from Stephen Wolfram's \"Why Does Biological \
+Evolution Work?\" (2024)\
+\>", "Subtitle",ExpressionUUID->"2d33d8e8-a704-4c8e-97bb-5d928d0e7487"],
+
+Cell["Based on: commit b958836, 2026-12-06T11:08:23+01:00", "Text",ExpressionUUID->"8a218616-663c-4cb4-8d94-7d2b0edf3615"],
+
+Cell[CellGroupData[{
+
+Cell["The model", "Section",ExpressionUUID->"edb758e1-0bcb-4720-ac7e-90c42aa923da"],
+
+Cell["\<\
+A genotype is a 1D cellular automaton rule. The phenotype is the pattern it \
+grows from a seed. Fitness is lifetime: the number of steps until the pattern \
+dies out. Patterns that never die count as unfit. Here: 2 colors, radius 2, \
+left-right symmetric rules with the all-white neighborhood fixed to white, \
+which leaves 19 free bits, 524,288 rules.\
+\>", "Text",ExpressionUUID->"cf2691ed-c8cb-4383-940b-bd0c11278958"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+  "SetDirectory", 
+   "[", "\"\</home/benj/repos/ruliobiology/posts/01-lifetime-gaps/../..\>\"", 
+   "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<wl/Ruliobiology.wl\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"lifes", " ", "=", " ", 
+   RowBox[{"Import", "[", "\"\<out/sym-k2r2-seed-1.wxf\>\"", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fin", " ", "=", " ", 
+   RowBox[{"Select", "[", 
+    RowBox[{"lifes", ",", " ", 
+     RowBox[{
+      RowBox[{"#", " ", "<", " ", "Infinity"}], " ", "&"}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"Length", "[", "lifes", "]"}], ",", " ", 
+   RowBox[{"Length", "[", "fin", "]"}], ",", " ", 
+   RowBox[{"Max", "[", "fin", "]"}]}], "}"}]}], "Input",
+ CellLabel->" In[1]:=",ExpressionUUID->"605dd050-5aac-487e-9a30-3bb5b1116c2d"],
+
+Cell[OutputFormData["\<\
+{524288, 77624, 65}\
+\>"], "Output",
+ CellChangeTimes->{4.00554050641873*^9},
+ CellLabel->" Out[5]=",ExpressionUUID->"b77a3c85-ada5-497c-a11d-df7d7b4fe68d"]
+}, Open  ]],
+
+Cell["\<\
+Wolfram reports 77,624 finite-lifetime rules and a maximum lifetime of 65. \
+The exhaustive sweep reproduces both numbers exactly.\
+\>", "Text",ExpressionUUID->"5029b473-b81a-4824-b645-a8e55487578d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["The longest-lived organism", "Section",ExpressionUUID->"0d30406c-87d0-4287-8038-d7bc46aa1b08"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"best", " ", "=", " ", 
+   RowBox[{"SymmetricOutcomes", "[", 
+    RowBox[{
+     RowBox[{"IntegerDigits", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"First", "@", 
+         RowBox[{"FirstPosition", "[", 
+          RowBox[{"lifes", ",", " ", "65"}], "]"}]}], " ", "-", " ", "1"}], ",",
+        " ", "2", ",", " ", "19"}], "]"}], ",", " ", "2", ",", " ", "2"}], 
+    "]"}]}], ";"}], "\n", 
+ RowBox[{"PatternPlot", "[", 
+  RowBox[{"best", ",", " ", "2", ",", " ", "2", ",", " ", "66"}], 
+  "]"}]}], "Input",
+ CellLabel->" In[6]:=",ExpressionUUID->"cd41dec1-b0b2-4484-a7a6-550b97818274"],
+
+Cell[OutputFormData["\<\
+-Graphics-\
+\>"], "Output",
+ CellChangeTimes->{4.005540506498086*^9},
+ CellLabel->" Out[7]=",ExpressionUUID->"fb2b3e69-af24-4add-b21a-ce271fe21bf4"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["The spectrum has holes", "Section",ExpressionUUID->"388d2aea-deb1-4694-827c-fc3b83a8633c"],
+
+Cell["\<\
+In the full 2-color radius-2 space Wolfram found a rule with lifetime 308 but \
+none with lifetime 300, and guessed that richer initial conditions would \
+close such gaps. The symmetric space already shows the effect: which \
+lifetimes up to the maximum are never realized?\
+\>", "Text",ExpressionUUID->"d6057a88-6b42-4c1a-afc5-a12c48e5f448"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"missing1", " ", "=", " ", 
+  RowBox[{"Complement", "[", 
+   RowBox[{
+    RowBox[{"Range", "[", 
+     RowBox[{"Max", "[", "fin", "]"}], "]"}], ",", " ", 
+    RowBox[{"Union", "[", "fin", "]"}]}], "]"}]}]], "Input",
+ CellLabel->" In[8]:=",ExpressionUUID->"da9187b7-fc4e-41c9-88d6-f8fcdd82fad4"],
+
+Cell[OutputFormData["\<\
+{25, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 
+ 
+>   48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64}\
+\>"], "Output",
+ CellChangeTimes->{4.005540506503644*^9},
+ CellLabel->" Out[8]=",ExpressionUUID->"c757bddd-15a9-48d5-88b5-e9ce3efcaf6e"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"ListLogLogPlot", "[", 
+  RowBox[{
+   RowBox[{"Tally", "[", "fin", "]"}], ",", " ", 
+   RowBox[{"PlotRange", " ", "->", " ", "All"}], ",", " ", 
+   RowBox[{"Frame", " ", "->", " ", "True"}], ",", "\n", " ", 
+   RowBox[{"FrameLabel", " ", "->", " ", 
+    RowBox[{"{", 
+     RowBox[{"\"\<lifetime\>\"", ",", " ", "\"\<number of rules\>\""}], 
+     "}"}]}], ",", " ", 
+   RowBox[{"ImageSize", " ", "->", " ", "Medium"}]}], "]"}]], "Input",
+ CellLabel->" In[9]:=",ExpressionUUID->"b8f8c8c4-61bf-4116-805a-1f9b8ce6cabc"],
+
+Cell[OutputFormData["\<\
+-Graphics-\
+\>"], "Output",
+ CellChangeTimes->{4.0055405066019793`*^9},
+ CellLabel->" Out[9]=",ExpressionUUID->"873307fd-31ff-49a2-aa41-75bb417861ce"]
+}, Open  ]],
+
+Cell["\<\
+Above lifetime 24 most values are missing: the long-lived rules are rare \
+isolated points on a power-law tail, not a continuum.\
+\>", "Text",ExpressionUUID->"fcdaf891-eee8-4908-a2f5-4d4d0713ba2f"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Do richer seeds fill the holes?", "Section",ExpressionUUID->"45086173-ec0b-472f-90c9-24d0804d88ce"],
+
+Cell["\<\
+Same sweep, but grown from two adjacent black cells (cap 120 steps).\
+\>", "Text",ExpressionUUID->"117615e7-bb88-459e-b462-aeaae702e7a2"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"lifes2", " ", "=", " ", 
+   RowBox[{"Import", "[", "\"\<out/sym-k2r2-seed-11.wxf\>\"", "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fin2", " ", "=", " ", 
+   RowBox[{"Select", "[", 
+    RowBox[{"lifes2", ",", " ", 
+     RowBox[{
+      RowBox[{"#", " ", "<", " ", "Infinity"}], " ", "&"}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"missing2", " ", "=", " ", 
+   RowBox[{"Complement", "[", 
+    RowBox[{
+     RowBox[{"Range", "[", 
+      RowBox[{"Max", "[", "fin2", "]"}], "]"}], ",", " ", 
+     RowBox[{"Union", "[", "fin2", "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"Length", "[", "fin2", "]"}], ",", " ", 
+   RowBox[{"Max", "[", "fin2", "]"}], ",", " ", "missing2"}], "}"}]}], "Input",\
+
+ CellLabel->
+  " In[10]:=",ExpressionUUID->"29fb0b23-e5d9-48ef-bb0a-45015ebadda3"],
+
+Cell[OutputFormData["\<\
+{80057, 39, {5, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 
+ 
+>    29, 30, 31, 32, 33, 34, 35, 36, 37, 38}}\
+\>"], "Output",
+ CellChangeTimes->{4.0055405069457397`*^9},
+ CellLabel->
+  " Out[13]=",ExpressionUUID->"15a4334d-785b-40a0-8855-5fc79be44989"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Complement", "[", 
+  RowBox[{
+   RowBox[{"Range", "[", "65", "]"}], ",", " ", 
+   RowBox[{"Union", "[", 
+    RowBox[{"fin", ",", " ", "fin2"}], "]"}]}], "]"}]], "Input",
+ CellLabel->
+  " In[14]:=",ExpressionUUID->"7d5635b9-5fb3-4cce-be75-3fa82aae7f08"],
+
+Cell[OutputFormData["\<\
+{25, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 47, 48, 
+ 
+>   49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64}\
+\>"], "Output",
+ CellChangeTimes->{4.00554050695146*^9},
+ CellLabel->
+  " Out[14]=",ExpressionUUID->"3d234fe9-19ef-412d-ab2f-d4dda3f4464d"]
+}, Open  ]],
+
+Cell["\<\
+No. The two-cell seed has a shorter maximum (39) and its own holes, and the \
+union of both seeds still misses most lifetimes from 27 to 64. In this small \
+space, \"use a different seed\" does not close the gaps; it gives a different \
+sparse spectrum.\
+\>", "Text",ExpressionUUID->"5d8e236d-ac3f-4ff2-9f2e-3ca6508029b9"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Loose threads left", "Section",ExpressionUUID->"9f584ae7-8fe1-4907-9c3f-ced788651516"],
+
+Cell["\<\
+Is the hole pattern a property of the rule space (lifetime is a sum of a few \
+quasi-independent \"mechanism\" durations) or of the seed? A cheap next test: \
+decompose each long-lived pattern into its interacting structures and check \
+whether lifetimes add.\
+\>", "Text",ExpressionUUID->"ed3c0dcd-e339-4709-a642-c0bd3c5c12d3"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{606, 683.25},
+WindowMargins->{{465, Automatic}, {Automatic, 90}},
+FrontEndVersion->"15.0 for Linux x86 (64-bit) (May 26, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"fd4a565f-7601-4cfd-8a3d-5ce46731e493"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[582, 22, 101, 0, 96, "Title",ExpressionUUID->"185b7273-c0c6-4b64-8714-dcbe34d48042"],
+Cell[686, 24, 180, 3, 83, "Subtitle",ExpressionUUID->"2d33d8e8-a704-4c8e-97bb-5d928d0e7487"],
+Cell[869, 29, 122, 0, 33, "Text",ExpressionUUID->"8a218616-663c-4cb4-8d94-7d2b0edf3615"],
+Cell[CellGroupData[{
+Cell[1016, 33, 83, 0, 65, "Section",ExpressionUUID->"edb758e1-0bcb-4720-ac7e-90c42aa923da"],
+Cell[1102, 35, 433, 6, 121, "Text",ExpressionUUID->"cf2691ed-c8cb-4383-940b-bd0c11278958"],
+Cell[CellGroupData[{
+Cell[1560, 45, 839, 23, 129, "Input",ExpressionUUID->"605dd050-5aac-487e-9a30-3bb5b1116c2d"],
+Cell[2402, 70, 181, 4, 38, "Output",ExpressionUUID->"b77a3c85-ada5-497c-a11d-df7d7b4fe68d"]
+}, Open  ]],
+Cell[2598, 77, 209, 3, 55, "Text",ExpressionUUID->"5029b473-b81a-4824-b645-a8e55487578d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2844, 85, 100, 0, 65, "Section",ExpressionUUID->"0d30406c-87d0-4287-8038-d7bc46aa1b08"],
+Cell[CellGroupData[{
+Cell[2969, 89, 627, 16, 89, "Input",ExpressionUUID->"cd41dec1-b0b2-4484-a7a6-550b97818274"],
+Cell[3599, 107, 173, 4, 38, "Output",ExpressionUUID->"fb2b3e69-af24-4add-b21a-ce271fe21bf4"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[3821, 117, 96, 0, 70, "Section",ExpressionUUID->"388d2aea-deb1-4694-827c-fc3b83a8633c"],
+Cell[3920, 119, 352, 5, 70, "Text",ExpressionUUID->"d6057a88-6b42-4c1a-afc5-a12c48e5f448"],
+Cell[CellGroupData[{
+Cell[4297, 128, 316, 7, 29, "Input",ExpressionUUID->"da9187b7-fc4e-41c9-88d6-f8fcdd82fad4"],
+Cell[4616, 137, 314, 6, 59, "Output",ExpressionUUID->"c757bddd-15a9-48d5-88b5-e9ce3efcaf6e"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4967, 148, 538, 11, 69, "Input",ExpressionUUID->"b8f8c8c4-61bf-4116-805a-1f9b8ce6cabc"],
+Cell[5508, 161, 175, 4, 38, "Output",ExpressionUUID->"873307fd-31ff-49a2-aa41-75bb417861ce"]
+}, Open  ]],
+Cell[5698, 168, 207, 3, 70, "Text",ExpressionUUID->"fcdaf891-eee8-4908-a2f5-4d4d0713ba2f"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[5942, 176, 105, 0, 70, "Section",ExpressionUUID->"45086173-ec0b-472f-90c9-24d0804d88ce"],
+Cell[6050, 178, 147, 2, 70, "Text",ExpressionUUID->"117615e7-bb88-459e-b462-aeaae702e7a2"],
+Cell[CellGroupData[{
+Cell[6222, 184, 843, 25, 89, "Input",ExpressionUUID->"29fb0b23-e5d9-48ef-bb0a-45015ebadda3"],
+Cell[7068, 211, 293, 7, 59, "Output",ExpressionUUID->"15a4334d-785b-40a0-8855-5fc79be44989"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[7398, 223, 276, 7, 29, "Input",ExpressionUUID->"7d5635b9-5fb3-4cce-be75-3fa82aae7f08"],
+Cell[7677, 232, 313, 7, 59, "Output",ExpressionUUID->"3d234fe9-19ef-412d-ab2f-d4dda3f4464d"]
+}, Open  ]],
+Cell[8005, 242, 332, 5, 70, "Text",ExpressionUUID->"5d8e236d-ac3f-4ff2-9f2e-3ca6508029b9"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[8374, 252, 92, 0, 70, "Section",ExpressionUUID->"9f584ae7-8fe1-4907-9c3f-ced788651516"],
+Cell[8469, 254, 338, 5, 70, "Text",ExpressionUUID->"ed3c0dcd-e339-4709-a642-c0bd3c5c12d3"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

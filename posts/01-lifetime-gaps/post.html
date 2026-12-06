@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1 plus MathML 2.0//EN"
+        "HTMLFiles/xhtml-math11-f.dtd">
+
+<!-- Created with the Wolfram Language : www.wolfram.com -->
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+ <title>
+  Untitled
+ </title>
+ <link href="HTMLFiles/post.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+
+<p class="Title">
+ Gaps in the lifetime spectrum
+</p>
+
+
+
+<p class="Subtitle">
+ Re-cooking a loose thread from Stephen Wolfram's &quot;Why Does Biological Evolution Work?&quot; (2024)
+</p>
+
+
+
+<p class="Text">
+ Based on: commit b958836, 2026-12-06T11:08:23+01:00
+</p>
+
+
+
+<p class="Section">
+ The model
+</p>
+
+
+
+<p class="Text">
+ A genotype is a 1D cellular automaton rule. The phenotype is the pattern it grows from a seed. Fitness is lifetime: the number of steps until the pattern dies out. Patterns that never die count as unfit. Here: 2 colors, radius 2, left-right symmetric rules with the all-white neighborhood fixed to white, which leaves 19 free bits, 524,288 rules.
+</p>
+
+
+
+<p class="Input">
+ <img src="HTMLFiles/post_1.gif" alt="post_1.gif" width="567" height="95" style="vertical-align:middle" />
+</p>
+
+<p class="CellLabel">
+  Out[5]=
+</p>
+
+
+
+<p class="Text">
+ Wolfram reports 77,624 finite-lifetime rules and a maximum lifetime of 65. The exhaustive sweep reproduces both numbers exactly.
+</p>
+
+
+
+<p class="Section">
+ The longest-lived organism
+</p>
+
+
+
+<p class="Input">
+ <img src="HTMLFiles/post_2.gif" alt="post_2.gif" width="674" height="36" style="vertical-align:middle" />
+</p>
+
+<p class="CellLabel">
+  Out[7]=
+</p>
+
+
+
+<p class="Section">
+ The spectrum has holes
+</p>
+
+
+
+<p class="Text">
+ In the full 2-color radius-2 space Wolfram found a rule with lifetime 308 but none with lifetime 300, and guessed that richer initial conditions would close such gaps. The symmetric space already shows the effect: which lifetimes up to the maximum are never realized?
+</p>
+
+
+
+<p class="Input">
+ <img src="HTMLFiles/post_3.gif" alt="post_3.gif" width="377" height="16" style="vertical-align:middle" />
+</p>
+
+<p class="CellLabel">
+  Out[8]=
+</p>
+
+
+
+<p class="Input">
+ <img src="HTMLFiles/post_4.gif" alt="post_4.gif" width="496" height="36" style="vertical-align:middle" />
+</p>
+
+<p class="CellLabel">
+  Out[9]=
+</p>
+
+
+
+<p class="Text">
+ Above lifetime 24 most values are missing: the long-lived rules are rare isolated points on a power-law tail, not a continuum.
+</p>
+
+
+
+<p class="Section">
+ Do richer seeds fill the holes?
+</p>
+
+
+
+<p class="Text">
+ Same sweep, but grown from two adjacent black cells (cap 120 steps).
+</p>
+
+
+
+<p class="Input">
+ <img src="HTMLFiles/post_5.gif" alt="post_5.gif" width="400" height="75" style="vertical-align:middle" />
+</p>
+
+<p class="CellLabel">
+  Out[13]=
+</p>
+
+
+
+<p class="Input">
+ <img src="HTMLFiles/post_6.gif" alt="post_6.gif" width="295" height="16" style="vertical-align:middle" />
+</p>
+
+<p class="CellLabel">
+  Out[14]=
+</p>
+
+
+
+<p class="Text">
+ No. The two-cell seed has a shorter maximum (39) and its own holes, and the union of both seeds still misses most lifetimes from 27 to 64. In this small space, &quot;use a different seed&quot; does not close the gaps; it gives a different sparse spectrum.
+</p>
+
+
+
+<p class="Section">
+ Loose threads left
+</p>
+
+
+
+<p class="Text">
+ Is the hole pattern a property of the rule space (lifetime is a sum of a few quasi-independent &quot;mechanism&quot; durations) or of the seed? A cheap next test: decompose each long-lived pattern into its interacting structures and check whether lifetimes add.
+</p>
+
+
+
+
+
+
+<div style="font-family:Helvetica; font-size:11px; width:100%; border:1px none #999999; border-top-style:solid; padding-top:2px; margin-top:20px;">
+ <a href="http://www.wolfram.com/language/" style="color:#000; text-decoration:none;">
+  <span style="color:#555555">Created with the Wolfram Language</span> 
+ </a>
+</div>
+</body>
+
+</html>

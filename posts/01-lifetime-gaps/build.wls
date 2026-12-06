@@ -38,10 +38,34 @@ cells = {
   text["Is the hole pattern a property of the rule space (lifetime is a sum of a few quasi-independent \"mechanism\" durations) or of the seed? A cheap next test: decompose each long-lived pattern into its interacting structures and check whether lifetimes add."]
 };
 
-UsingFrontEnd[
-  nb = NotebookPut[Notebook[cells, StyleDefinitions -> "Default.nb"]];
-  NotebookEvaluate[nb, InsertResults -> True];
-  NotebookSave[nb, FileNameJoin[{here, "post.nb"}]];
-  Export[FileNameJoin[{here, "post.html"}], nb, "HTML"];
-  NotebookClose[nb]];
-Print["wrote post.nb and post.html"];
+(* Evaluate input cells in this kernel, insert output cells, write post.nb with Put
+   (no front-end notebook evaluation: it hangs headless) and post.html with PNGs. *)
+n = 0;
+evalCell[Cell[BoxData[src_String], "Input"]] := Module[{res = ToExpression[src], out},
+  out = If[Head[res] === Graphics || Head[res] === Graphics3D,
+    n++; Export[FileNameJoin[{here, "fig-" <> ToString[n] <> ".png"}], res, ImageResolution -> 144];
+    <|"png" -> "fig-" <> ToString[n] <> ".png"|>,
+    <|"text" -> ToString[Short[res, 6], InputForm]|>];
+  {Cell[BoxData[src], "Input"], Cell[BoxData[ToBoxes[res]], "Output"], <|"src" -> src|> ~Join~ out}];
+evalCell[c_] := {c, Nothing, c};
+
+evaluated = evalCell /@ cells;
+Put[Notebook[Flatten[evaluated[[All, 1 ;; 2]]]], FileNameJoin[{here, "post.nb"}]];
+
+esc[s_] := StringReplace[s, {"&" -> "&amp;", "<" -> "&lt;", ">" -> "&gt;"}];
+html[Cell[s_String, "Title"]] := "<h1>" <> esc[s] <> "</h1>";
+html[Cell[s_String, "Subtitle"]] := "<p class=sub>" <> esc[s] <> "</p>";
+html[Cell[s_String, "Section"]] := "<h2>" <> esc[s] <> "</h2>";
+html[Cell[s_String, "Text"]] := "<p>" <> esc[s] <> "</p>";
+html[a_Association] := "<pre class=in>" <> esc[a["src"]] <> "</pre>" <>
+  If[KeyExistsQ[a, "png"], "<img src=\"" <> a["png"] <> "\">", "<pre class=out>" <> esc[a["text"]] <> "</pre>"];
+page = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>" <>
+  "<title>Gaps in the lifetime spectrum</title><style>:root{color-scheme:light}" <>
+  "body{font:17px/1.55 Georgia,serif;max-width:46rem;margin:3rem auto;padding:0 1rem;color:#222;background:#fff}" <>
+  "h1{font-size:2rem;margin-bottom:.2rem}.sub{color:#666;margin-top:0}h2{margin-top:2.2rem}" <>
+  "pre{font:13px/1.45 ui-monospace,monospace;padding:.7rem .9rem;overflow-x:auto;white-space:pre-wrap}" <>
+  ".in{background:#f4f1ea;border-left:3px solid #c2410c}.out{background:#fafafa;border-left:3px solid #bbb}" <>
+  "img{max-width:100%;display:block;margin:.6rem 0}</style>" <>
+  StringRiffle[html /@ evaluated[[All, 3]], "\n"];
+Export[FileNameJoin[{here, "post.html"}], page, "Text"];
+Print["wrote post.nb, post.html, ", n, " figures"];
