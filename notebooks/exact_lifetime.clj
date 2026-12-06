@@ -33,10 +33,6 @@
 
 (ex/kernel! 0)
 
-;; Wolframite takes Wolfram code as Clojure data:
-
-(wl/eval '(Lifetime [0 1 1 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] 3 1))
-
 ;; ## The experiment
 ;;
 ;; Six targets, 32 runs each, 3000 mutation steps per run. Results come from the
@@ -81,6 +77,11 @@
 (def hit-50 (first (filter #(and (= 50 (:target %)) (:hit-step %)) (:runs result))))
 
 (select-keys hit-50 [:hit-step :lifetime])
+
+;; Wolframite takes Wolfram code as Clojure data. Re-checking that lifetime
+;; with a fresh call, written as a Clojure list:
+
+(wl/eval (list 'Lifetime (:outcomes hit-50) 3 1))
 
 (when hit-50
   (wl-image (format "Ruliobiology`PatternPlot[{%s}, 3, 1, 52]"
