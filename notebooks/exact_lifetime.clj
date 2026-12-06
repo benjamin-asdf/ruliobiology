@@ -65,7 +65,7 @@
 (defn wl-image
   "Renders a Wolfram expression (string) to PNG and returns the image."
   [expr]
-  (let [f (java.io.File/createTempFile "wl" ".png")]
+  (let [f (java.io.File/createTempFile "wl-img" ".png")]
     (wl/eval (format "Export[\"%s\", %s, ImageResolution -> 110]" (.getAbsolutePath f) expr))
     (ImageIO/read f)))
 
@@ -106,8 +106,26 @@
 
 ;; ## What it shows
 ;;
-;; FINDINGS
+;; - **Exact targets get hard fast.** 31 of 32 runs hit lifetime 10 exactly, 19 hit 20,
+;;   5 hit 30, 1 hit 50, and none hit 75 or 100 within 3000 mutations.
+;; - **Far from the target, "exact" is just "longer".** Runs aiming at 75 or 100
+;;   end at lifetimes much like the runs aiming at 50, mostly 20 to 60: below the
+;;   target the fitness is plain lifetime maximization, and that climb stalls in the
+;;   same places.
+;; - **The misses are traps, not slowness.** For every run that missed 50, no single
+;;   mutation gets closer, and most final rules have no neutral mutation either, so
+;;   there is no neutral network to drift along. Wolfram's picture of evolution
+;;   "rattling around" in fitness-neutral sets until it finds a way up breaks down
+;;   here: the neutral set is a single rule.
+;; - **Overshoot is allowed.** A few runs aimed at 50 ended at 61, 64 or 75: a jump
+;;   past the target is accepted when it lands closer than where the run was.
+;; - This fits the sparse lifetime spectrum from the companion Mathematica post:
+;;   when most long lifetimes are holes, an exact long target usually sits in one.
 
 ;; ## Loose threads left
 ;;
-;; LOOSE-THREADS
+;; - Is the trap one mutation deep? Check all ~1,350 double mutants of each stuck rule.
+;; - Accept slightly worse mutations (annealing) instead of Wolfram's strict rule, and
+;;   compare hit rates at the same number of steps.
+;; - Reproducibility: `SeedRandom` seeds only the main kernel, not the parallel
+;;   subkernels, so the final run is not bit-for-bit repeatable yet.
