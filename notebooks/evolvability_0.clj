@@ -55,6 +55,7 @@
 ;; on program-synthesis benchmarks, and
 ;; [Chaitin's metabiology](https://github.com/benjamin-asdf/clj-push3-play/blob/main/docs/metabiology.md) with algorithmic mutation.
 ;; Ruliobiology gives these ideas a testbed where the organisms have visible form.
+;; The code for this series: [ruliobiology](https://github.com/benjamin-asdf/ruliobiology).
 ;;
 ;; | Angle | Operator | Status |
 ;; |---|---|---|

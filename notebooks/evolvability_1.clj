@@ -101,10 +101,11 @@
 ;; neutral cases. The split arm makes failure cost something: an M that produces
 ;; no improvements loses its place.
 ;;
-;; The simulator is plain Clojure (`src/ruliobiology/evolvability.clj`), seeded and
+;; The simulator is plain Clojure
+;; ([`evolvability.clj`](https://github.com/benjamin-asdf/ruliobiology/blob/main/src/ruliobiology/evolvability.clj)), seeded and
 ;; reproducible. Its lifetimes match `Lifetime` in the Wolfram package on 200 test
 ;; rules, including evolved ones up to lifetime 964
-;; (`clojure -M:dev -m ruliobiology.check-lifetime`).
+;; ([`check_lifetime.clj`](https://github.com/benjamin-asdf/ruliobiology/blob/main/src/ruliobiology/check_lifetime.clj)).
 
 (:config result)
 
