@@ -1,6 +1,7 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Gaps in the lifetime spectrum</title><style>:root{color-scheme:light}body{font:17px/1.55 Georgia,serif;max-width:46rem;margin:3rem auto;padding:0 1rem;color:#222;background:#fff}h1{font-size:2rem;margin-bottom:.2rem}.sub{color:#666;margin-top:0}h2{margin-top:2.2rem}pre{font:13px/1.45 ui-monospace,monospace;padding:.7rem .9rem;overflow-x:auto;white-space:pre-wrap}.in{background:#f4f1ea;border-left:3px solid #c2410c}.out{background:#fafafa;border-left:3px solid #bbb}img{max-width:100%;display:block;margin:.6rem 0}</style><h1>Gaps in the lifetime spectrum</h1>
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Gaps in the lifetime spectrum</title><style>:root{color-scheme:light}body{font:17px/1.55 Georgia,serif;max-width:46rem;margin:3rem auto;padding:0 1rem;color:#222;background:#fff}h1{font-size:2rem;margin-bottom:.2rem}.sub{color:#666;margin-top:0}h2{margin-top:2.2rem}pre{font:13px/1.45 ui-monospace,monospace;padding:.7rem .9rem;overflow-x:auto;white-space:pre-wrap}.in{background:#f4f1ea;border-left:3px solid #c2410c}.out{background:#fafafa;border-left:3px solid #bbb}img{max-width:100%;display:block;margin:.6rem 0;image-rendering:pixelated}.gallery{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-end;margin:1.5rem 0}.gallery figure{margin:0}.gallery img{max-height:260px;width:auto}figcaption{font-size:.85rem;color:#666;text-align:center}</style><h1>Gaps in the lifetime spectrum</h1>
 <p class=sub>Re-cooking a loose thread from Stephen Wolfram's "Why Does Biological Evolution Work?" (2024)</p>
-<p>Based on: commit f8d9598, 2026-12-06T11:15:20+01:00</p>
+<div class=gallery><figure><img src="hero-65.png"><figcaption>lifetime 65</figcaption></figure><figure><img src="hero-46.png"><figcaption>lifetime 46</figcaption></figure><figure><img src="hero-40.png"><figcaption>lifetime 40</figcaption></figure><figure><img src="hero-29.png"><figcaption>lifetime 29</figcaption></figure><figure><img src="hero-26.png"><figcaption>lifetime 26</figcaption></figure></div>
+<p>Based on: commit 8b982d6, 2026-12-06T11:23:52+01:00</p>
 <h2>The model</h2>
 <p>A genotype is a 1D cellular automaton rule. The phenotype is the pattern it grows from a seed. Fitness is lifetime: the number of steps until the pattern dies out. Patterns that never die count as unfit. Here: 2 colors, radius 2, left-right symmetric rules with the all-white neighborhood fixed to white, which leaves 19 free bits, 524,288 rules.</p>
 <pre class=in>SetDirectory["/home/benj/repos/ruliobiology/posts/01-lifetime-gaps/../.."];
@@ -11,7 +12,7 @@ fin = Select[lifes, # &lt; Infinity &amp;];
 <p>Wolfram reports 77,624 finite-lifetime rules and a maximum lifetime of 65. The exhaustive sweep reproduces both numbers exactly.</p>
 <h2>The longest-lived organism</h2>
 <pre class=in>best = SymmetricOutcomes[IntegerDigits[First@FirstPosition[lifes, 65] - 1, 2, 19], 2, 2];
-PatternPlot[best, 2, 2, 66]</pre><img src="fig-1.png">
+OrganismImage[best, 2, 2, 66]</pre><img src="fig-1.png">
 <h2>The spectrum has holes</h2>
 <p>In the full 2-color radius-2 space Wolfram found a rule with lifetime 308 but none with lifetime 300, and guessed that richer initial conditions would close such gaps. The symmetric space already shows the effect: which lifetimes up to the maximum are never realized?</p>
 <pre class=in>missing1 = Complement[Range[Max[fin]], Union[fin]]</pre><pre class=out>{25, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64}</pre>

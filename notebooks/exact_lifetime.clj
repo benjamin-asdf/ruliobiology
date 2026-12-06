@@ -17,6 +17,27 @@
             [ruliobiology.exact-lifetime :as ex])
   (:import (javax.imageio ImageIO)))
 
+(defn organism-uri
+  "Crisp PNG data URI of the pattern grown by a 3-color rule."
+  [outcomes steps width]
+  (wl/eval (format "OrganismDataURI[{%s}, 3, 1, %d, {1}, %d]"
+                   (str/join ", " outcomes) steps width)))
+
+(defn organism-figure [uri caption]
+  [:figure {:style {:margin 0}}
+   [:img {:src uri :style {:image-rendering "pixelated" :height "230px" :width "auto"}}]
+   [:figcaption {:style {:font-size "0.85rem" :color "#666" :text-align "center"}} caption]])
+
+(kind/hiccup
+ (do (ex/kernel! 0)
+     (into [:div {:style {:display "flex" :flex-wrap "wrap" :gap "1.2rem" :align-items "flex-end"}}]
+           (for [[target rs] (sort-by key (group-by :target (:runs (ex/cached "out/exact-lifetime.edn"))))
+                 :let [hit (first (filter :hit-step rs))]
+                 :when hit]
+             (organism-figure (organism-uri (:outcomes hit) (inc target) 220)
+                              (str "lifetime exactly " target ", hit at step " (:hit-step hit))))))
+ {:kindly/hide-code true})
+
 (kind/md
  (str "Based on: commit "
       (str/trim (:out (sh/sh "git" "rev-parse" "--short" "HEAD")))
@@ -62,7 +83,7 @@
   "Renders a Wolfram expression (string) to PNG and returns the image."
   [expr]
   (let [f (java.io.File/createTempFile "wl-img" ".png")]
-    (wl/eval (format "Export[\"%s\", %s, ImageResolution -> 110]" (.getAbsolutePath f) expr))
+    (wl/eval (format "Export[\"%s\", %s, ImageResolution -> 144]" (.getAbsolutePath f) expr))
     (ImageIO/read f)))
 
 ;; Final lifetimes per target (one point per run; the dashed line is the target):
@@ -84,8 +105,7 @@
 (wl/eval (list 'Lifetime (:outcomes hit-50) 3 1))
 
 (when hit-50
-  (wl-image (format "Ruliobiology`PatternPlot[{%s}, 3, 1, 52]"
-                    (str/join ", " (:outcomes hit-50)))))
+  (kind/hiccup (organism-figure (organism-uri (:outcomes hit-50) 51 480) "lifetime 50")))
 
 ;; ## Stuck, or just slow?
 ;;
