@@ -9,7 +9,8 @@ Lifetime::usage = "Lifetime[outs, k, r, cap, seed] gives the number of steps unt
 SymmetricOutcomes::usage = "SymmetricOutcomes[bits, k, r] expands free outcomes for left-right symmetric rules.";
 SymmetricClasses::usage = "SymmetricClasses[k, r] lists the classes of mirror-equivalent neighborhoods (all-zero first).";
 AdaptiveRun::usage = "AdaptiveRun[k, r, steps, fitness] runs single-point-mutation adaptive evolution from the null rule.";
-PatternPlot::usage = "PatternPlot[outs, k, r, t] plots the pattern grown from a single cell.";
+ExactTargetRun::usage = "ExactTargetRun[k, r, target, steps, cap] evolves toward lifetime exactly target; returns target, first step hitting it (Null if never), final lifetime and outcomes.";
+PatternPlot::usage ="PatternPlot[outs, k, r, t] plots the pattern grown from a single cell.";
 
 Begin["`Private`"];
 
@@ -52,6 +53,15 @@ AdaptiveRun[k_, r_, steps_, fitness_] := Module[
     If[fc >= f, outs = cand; If[fc > f, AppendTo[history, {i, fc, outs}]]; f = fc],
     {i, steps}];
   <|"Outcomes" -> outs, "Fitness" -> f, "History" -> history|>];
+
+(* Fitness -|lifetime - target|; History records strict improvements, so the
+   first entry with fitness 0 is the step that first hits the target exactly. *)
+ExactTargetRun[k_, r_, target_, steps_, cap_ : 200] := Module[{fit, run, hit},
+  fit = With[{l = Lifetime[#, k, r, cap]}, If[l === Infinity, -Infinity, -Abs[l - target]]] &;
+  run = AdaptiveRun[k, r, steps, fit];
+  hit = SelectFirst[run["History"], #[[2]] == 0 &, None];
+  <|"target" -> target, "hitStep" -> If[hit === None, Null, hit[[1]]],
+    "lifetime" -> Lifetime[run["Outcomes"], k, r, cap], "outcomes" -> run["Outcomes"]|>];
 
 End[];
 EndPackage[];

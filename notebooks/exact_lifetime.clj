@@ -1,0 +1,113 @@
+;; # Evolving an exact lifetime
+;;
+;; Re-cooking a loose thread from Stephen Wolfram's
+;; [Why Does Biological Evolution Work?](https://writings.stephenwolfram.com/2024/05/why-does-biological-evolution-work-a-minimal-model-for-biological-evolution-and-other-adaptive-processes/) (2024).
+;; His minimal model maximizes lifetime. He mentions that one could instead ask
+;; for an *exact* lifetime, such as 50, and leaves it there. This notebook asks it.
+;;
+;; Clojure drives the Wolfram Engine through [Wolframite](https://github.com/scicloj/wolframite);
+;; [Clay](https://github.com/scicloj/clay) renders this namespace.
+
+(ns exact-lifetime
+  (:require [clojure.java.io :as io]
+            [clojure.java.shell :as sh]
+            [clojure.string :as str]
+            [scicloj.kindly.v4.kind :as kind]
+            [wolframite.core :as wl]
+            [ruliobiology.exact-lifetime :as ex])
+  (:import (javax.imageio ImageIO)))
+
+(kind/md
+ (str "Based on: commit "
+      (str/trim (:out (sh/sh "git" "rev-parse" "--short" "HEAD")))
+      ", " (str/trim (:out (sh/sh "date" "-Iseconds")))))
+
+;; ## The model
+;;
+;; A genotype is a 3-color, nearest-neighbor cellular automaton rule: 27 cases,
+;; the all-white case fixed to white. The phenotype is the pattern grown from one
+;; cell. Fitness is $-|\text{lifetime} - T|$ for a target lifetime $T$; patterns
+;; that never die (or outlive a 200-step cap) are rejected. Starting from the null
+;; rule, each step makes one random point mutation and keeps it if fitness does
+;; not drop. The whole loop is `ExactTargetRun` in the shared Wolfram package.
+
+(ex/kernel! 0)
+
+;; Wolframite takes Wolfram code as Clojure data:
+
+(wl/eval '(Lifetime [0 1 1 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] 3 1))
+
+;; ## The experiment
+;;
+;; Six targets, 32 runs each, 3000 mutation steps per run. Results come from the
+;; cached final run (`clojure -M:dev -m ruliobiology.exact-lifetime final`).
+
+(def result (ex/cached "out/exact-lifetime.edn"))
+
+(:config result)
+
+(defn median [xs]
+  (when (seq xs) (nth (sort xs) (quot (count xs) 2))))
+
+(def summary
+  (for [[target rs] (sort-by key (group-by :target (:runs result)))
+        :let [hits (keep :hit-step rs)]]
+    {:target target
+     :runs (count rs)
+     :hit (count hits)
+     :hit-rate (format "%.0f%%" (* 100.0 (/ (count hits) (count rs))))
+     :median-steps-to-hit (median hits)
+     :median-final-error (median (map #(Math/abs (- (:lifetime %) target))
+                                      (remove (comp keyword? :lifetime) rs)))}))
+
+(kind/table summary)
+
+(defn wl-image
+  "Renders a Wolfram expression (string) to PNG and returns the image."
+  [expr]
+  (let [f (java.io.File/createTempFile "wl" ".png")]
+    (wl/eval (format "Export[\"%s\", %s, ImageResolution -> 110]" (.getAbsolutePath f) expr))
+    (ImageIO/read f)))
+
+;; Final lifetimes per target (one point per run; the dashed line is the target):
+
+(wl-image
+ (format "ListPlot[%s, Frame -> True, FrameLabel -> {\"target lifetime\", \"final lifetime\"}, PlotRange -> {{0, 110}, {0, 110}}, Epilog -> {Dashed, Gray, Line[{{0, 0}, {110, 110}}]}, ImageSize -> 420]"
+         (str "{" (str/join ", " (for [r (:runs result) :when (number? (:lifetime r))]
+                                   (str "{" (:target r) ", " (:lifetime r) "}"))) "}")))
+
+;; ## An organism that hit 50 exactly
+
+(def hit-50 (first (filter #(and (= 50 (:target %)) (:hit-step %)) (:runs result))))
+
+(select-keys hit-50 [:hit-step :lifetime])
+
+(when hit-50
+  (wl-image (format "Ruliobiology`PatternPlot[{%s}, 3, 1, 52]"
+                    (str/join ", " (:outcomes hit-50)))))
+
+;; ## Stuck, or just slow?
+;;
+;; For every run that missed its target of 50, look at all 52 single point
+;; mutants of its final rule: how many get strictly closer to 50, and how many
+;; are neutral (equally close)?
+
+(def neighbor-check
+  (for [r (:runs result)
+        :when (and (= 50 (:target r)) (nil? (:hit-step r)) (number? (:lifetime r)))]
+    (let [[better neutral]
+          (wl/eval (format "With[{o = {%s}, f = With[{l = Lifetime[#, 3, 1, 200]}, If[l === Infinity, -Infinity, -Abs[l - 50]]] &},
+                     With[{f0 = f[o], ms = Flatten[Table[ReplacePart[o, c -> v], {c, 2, 27}, {v, DeleteCases[{0, 1, 2}, o[[c]]]}], 1]},
+                       {Count[f /@ ms, x_ /; x > f0], Count[f /@ ms, x_ /; x == f0]}]]"
+                           (str/join ", " (:outcomes r))))]
+      {:lifetime (:lifetime r) :better-mutants better :neutral-mutants neutral})))
+
+(kind/table neighbor-check)
+
+;; ## What it shows
+;;
+;; FINDINGS
+
+;; ## Loose threads left
+;;
+;; LOOSE-THREADS

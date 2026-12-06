@@ -1,0 +1,6 @@
+{:paths ["src" "notebooks"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.3"}
+        org.scicloj/wolframite {:mvn/version "1.5.0"}
+        org.scicloj/clay {:mvn/version "2.0.24"}
+        wolfram/jlink {:local/root "/opt/WolframEngine/SystemFiles/Links/JLink/JLink.jar"}}
+ :aliases {:dev {:jvm-opts ["-Xmx6g" "--enable-native-access=ALL-UNNAMED"]}}}

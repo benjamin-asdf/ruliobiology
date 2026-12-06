@@ -1,7 +1,7 @@
 Notebook[{Cell["Gaps in the lifetime spectrum", "Title"], 
   Cell["Re-cooking a loose thread from Stephen Wolfram's \"Why Does \
 Biological Evolution Work?\" (2024)", "Subtitle"], 
-  Cell["Based on: commit 5f2e661, 2026-12-06T11:15:06+01:00", "Text"], 
+  Cell["Based on: commit f8d9598, 2026-12-06T11:15:20+01:00", "Text"], 
   Cell["The model", "Section"], Cell["A genotype is a 1D cellular automaton \
 rule. The phenotype is the pattern it grows from a seed. Fitness is lifetime: \
 the number of steps until the pattern dies out. Patterns that never die count \
@@ -4458,9 +4458,9 @@ Max[fin2], missing2}"], "Input"],
         ",", "58", ",", "59", ",", "60", ",", "61", ",", "62", ",", "63", 
         ",", "64"}], "}"}]], "Output"], Cell["No. The two-cell seed has a \
 shorter maximum (39) and its own holes, and the union of both seeds still \
-misses most lifetimes from 27 to 64. In this small space, \"use a different \
-seed\" does not close the gaps; it gives a different sparse spectrum.", 
-   "Text"], Cell["Loose threads left", "Section"], 
+misses 35 of the 41 lifetimes from 25 to 65. In this small space, \"use a \
+different seed\" does not close the gaps; it gives a different sparse \
+spectrum.", "Text"], Cell["Loose threads left", "Section"], 
   Cell["Is the hole pattern a property of the rule space (lifetime is a sum \
 of a few quasi-independent \"mechanism\" durations) or of the seed? A cheap \
 next test: decompose each long-lived pattern into its interacting structures \
