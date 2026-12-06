@@ -81,7 +81,7 @@ page = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=de
   ".in{background:#f4f1ea;border-left:3px solid #c2410c}.out{background:#fafafa;border-left:3px solid #bbb}" <>
   "img{max-width:100%;display:block;margin:.6rem 0;image-rendering:pixelated}" <>
   ".gallery{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-end;margin:1.5rem 0}" <>
-  ".gallery figure{margin:0}.gallery img{max-height:260px;width:auto}" <>
+  ".gallery figure{margin:0}.gallery img{max-height:170px;width:auto}" <>
   "figcaption{font-size:.85rem;color:#666;text-align:center}</style>" <>
   StringRiffle[html /@ evaluated[[All, 3]], "\n"];
 Export[FileNameJoin[{here, "post.html"}], page, "Text"];

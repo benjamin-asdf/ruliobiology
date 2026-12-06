@@ -8,6 +8,7 @@
 ;; Clojure drives the Wolfram Engine through [Wolframite](https://github.com/scicloj/wolframite);
 ;; [Clay](https://github.com/scicloj/clay) renders this namespace.
 
+^:kindly/hide-code
 (ns exact-lifetime
   (:require [clojure.java.io :as io]
             [clojure.java.shell :as sh]
@@ -17,17 +18,20 @@
             [ruliobiology.exact-lifetime :as ex])
   (:import (javax.imageio ImageIO)))
 
+^:kindly/hide-code
 (defn organism-uri
   "Crisp PNG data URI of the pattern grown by a 3-color rule."
   [outcomes steps width]
   (wl/eval (format "OrganismDataURI[{%s}, 3, 1, %d, {1}, %d]"
                    (str/join ", " outcomes) steps width)))
 
+^:kindly/hide-code
 (defn organism-figure [uri caption]
   [:figure {:style {:margin 0}}
    [:img {:src uri :style {:image-rendering "pixelated" :height "230px" :width "auto"}}]
    [:figcaption {:style {:font-size "0.85rem" :color "#666" :text-align "center"}} caption]])
 
+^:kindly/hide-code
 (kind/hiccup
  (do (ex/kernel! 0)
      (into [:div {:style {:display "flex" :flex-wrap "wrap" :gap "1.2rem" :align-items "flex-end"}}]
@@ -36,8 +40,9 @@
                  :when hit]
              (organism-figure (organism-uri (:outcomes hit) (inc target) 220)
                               (str "lifetime exactly " target ", hit at step " (:hit-step hit))))))
- {:kindly/hide-code true})
+ )
 
+^:kindly/hide-code
 (kind/md
  (str "Based on: commit "
       (str/trim (:out (sh/sh "git" "rev-parse" "--short" "HEAD")))
