@@ -35,9 +35,11 @@
 ;; come out. Behind all of them stands one question: **what kind of search
 ;; algorithm is evolution, and which of its parts do the work?**
 ;;
-;; Two names run through the series. **E** is the genome that is expressed as an
-;; organism, here a cellular automaton rule. **M** is the genome that mutates
-;; genomes.
+;; Three names run through the series. **Mut** is the mutation operator, the
+;; function that turns a genome into its variants. **M** is the mutation genome:
+;; the genome that encodes Mut, when Mut is itself genetic. **E** is the expressed
+;; genome, the genotype of the organism, here a cellular automaton rule. Wolfram's
+;; Mut is fixed and has no M.
 ;;
 ;; ### Where this comes from
 ;;
@@ -152,7 +154,7 @@
 ;;   population of M's credited for improvements, keeps evolution working but
 ;;   learns nothing measurable, because an M that cannot see the organism can only
 ;;   learn what holds for every organism. Dual evolution on Push program-synthesis
-;;   benchmarks came out the same way: evolved M against frozen M, 2 wins, 4
+;;   benchmarks came out the same way: evolved M against a frozen Mut, 2 wins, 4
 ;;   losses, 12 ties, and how E was selected mattered far more than M
 ;;   ([write-up](https://github.com/benjamin-asdf/clj-push3-play/blob/main/docs/propeller-recook.md)).
 ;; - **Part 2: a mutation language.** M becomes a short program over the rule,

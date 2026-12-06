@@ -38,7 +38,7 @@
 (def result (ev/cached "out/evolvability-1.edn"))
 
 ^:kindly/hide-code
-(def arm-names {:control "fixed uniform M" :linked "M inside each genome" :split "M as its own population"})
+(def arm-names {:control "fixed uniform Mut" :linked "M inside each genome" :split "M as its own population"})
 
 ^:kindly/hide-code
 (defn organism-uri [rule steps width]
@@ -71,7 +71,7 @@
 
 ;; ## The model
 ;;
-;; **Organisms (E).** E is the genome that is expressed as an organism, M the genome that mutates genomes. Here E is a rule: a symmetric 5-color, nearest-neighbor cellular
+;; **Organisms (E).** E is the expressed genome, the genotype of the organism. Mut is the mutation operator, and M the mutation genome that encodes Mut when Mut is itself genetic. Here E is a rule: a symmetric 5-color, nearest-neighbor cellular
 ;; automaton, the setup of Wolfram's 2026 essay. Mirror-image neighborhoods share
 ;; an outcome and the all-white neighborhood stays white, which leaves 74 free
 ;; cases. The pattern grows from one cell. Fitness is lifetime, the number of
@@ -79,10 +79,10 @@
 ;; 2000-step cap, get 0. An attempt is Wolfram's: mutate, and keep the mutant if
 ;; lifetime does not drop. Every lineage starts from the null rule.
 ;;
-;; **Mutators (M).** An M is a weight for each of the 74 cases plus a rate λ. One
+;; **Mutators (Mut and M).** An M is a weight for each of the 74 cases plus a rate λ. One
 ;; mutation changes 1 + Poisson(λ) distinct cases, drawn by weight, each to a
-;; random different color. The fixed uniform M (equal weights, λ = 0) is Wolfram's
-;; point mutation. An M changes itself by multiplying every weight and λ by
+;; random different color. The fixed uniform Mut (equal weights, λ = 0) is Wolfram's
+;; point mutation; it has no M. An M changes itself by multiplying every weight and λ by
 ;; log-normal noise (σ = 0.3), the self-adaptation used in [evolution strategies](https://en.wikipedia.org/wiki/Evolution_strategy).
 ;;
 ;; **Three arms**, each 8 replicates of 32 independent E lineages and 1500
@@ -90,7 +90,7 @@
 ;;
 ;; | Arm | Mutator | How M is selected |
 ;; |---|---|---|
-;; | Control | fixed uniform M | not at all |
+;; | Control | fixed uniform Mut, no M | not at all |
 ;; | Linked | each genome carries its own M, mutated before it is applied | only by being kept or thrown away with the rule mutation it produced |
 ;; | Split | a separate population of 16 M's; each attempt pairs a random M with an E | M is credited with each improvement it produces; every 25 rounds the worst quarter of M's is replaced by mutated copies of the best quarter |
 ;;
@@ -217,7 +217,7 @@
 ;;   Wolfram finds conserved across an evolutionary history.
 ;;
 ;; Enrichment is M's total weight on a class divided by the share of cases in that
-;; class. The uniform M has enrichment 1 everywhere. In the split arm every E is
+;; class. The uniform Mut has enrichment 1 everywhere. In the split arm every E is
 ;; paired with every M equally often, so its enrichment averages over all (M, E)
 ;; pairs.
 
@@ -291,7 +291,7 @@
 
 ;; ## 5. How concentrated is M?
 ;;
-;; Effective number of cases, exp(entropy of M's weights): 74 for a uniform M,
+;; Effective number of cases, exp(entropy of M's weights): 74 for the uniform Mut,
 ;; 1 for an M that only ever mutates one case.
 
 (defn effective-cases [w]
