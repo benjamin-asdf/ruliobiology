@@ -10,6 +10,8 @@ SymmetricOutcomes::usage = "SymmetricOutcomes[bits, k, r] expands free outcomes 
 SymmetricClasses::usage = "SymmetricClasses[k, r] lists the classes of mirror-equivalent neighborhoods (all-zero first).";
 AdaptiveRun::usage = "AdaptiveRun[k, r, steps, fitness] runs single-point-mutation adaptive evolution from the null rule.";
 ExactTargetRun::usage = "ExactTargetRun[k, r, target, steps, cap] evolves toward lifetime exactly target; returns target, first step hitting it (Null if never), final lifetime and outcomes.";
+OrganismImage::usage = "OrganismImage[outs, k, r, t, seed, width] gives a crisp raster of the pattern: every cell is an exact square block of pixels, scaled to about width pixels.";
+OrganismDataURI::usage = "OrganismDataURI[outs, k, r, t, seed, width] gives OrganismImage as a data:image/png;base64 URI.";
 PatternPlot::usage ="PatternPlot[outs, k, r, t] plots the pattern grown from a single cell.";
 
 Begin["`Private`"];
@@ -41,6 +43,21 @@ PatternPlot[outs_List, k_, r_, t_, seed_ : {1}] :=
     ColorRules -> {0 -> White, 1 -> RGBColor["#e8a33d"], 2 -> RGBColor["#c2410c"],
                    3 -> RGBColor["#1d4ed8"], 4 -> RGBColor["#15803d"]},
     Frame -> False, ImageSize -> Small];
+
+palette = {{1, 1, 1}, List @@ RGBColor["#e8a33d"], List @@ RGBColor["#c2410c"],
+            List @@ RGBColor["#1d4ed8"], List @@ RGBColor["#15803d"]};
+
+(* Nearest-neighbor upscale by an integer factor: no blur, no anti-aliasing. *)
+OrganismImage[outs_List, k_, r_, t_, seed_ : {1}, width_ : 480] := Module[{rows, px},
+  rows = CellularAutomaton[{RuleCode[outs, k], k, r}, {seed, 0}, {{0, t}, All}];
+  rows = With[{cols = Flatten@Position[Max /@ Transpose[rows], _?Positive]},
+    rows[[All, Min[cols] - 1 ;; Max[cols] + 1]]];
+  px = Clip[Floor[width/Length[First[rows]]], {1, 12}];
+  ImageResize[Image[Map[palette[[# + 1]] &, rows, {2}]],
+    px Reverse[Dimensions[rows]], Resampling -> "Nearest"]];
+
+OrganismDataURI[args___] :=
+  "data:image/png;base64," <> BaseEncode[ExportByteArray[OrganismImage[args], "PNG"]];
 
 (* Accept a mutation when fitness does not decrease; fitness -Infinity = rejected. *)
 AdaptiveRun[k_, r_, steps_, fitness_] := Module[
