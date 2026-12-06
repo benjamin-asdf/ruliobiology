@@ -1,33 +1,20 @@
 Notebook[{Cell["Gaps in the lifetime spectrum", "Title"], 
-  Cell["Gaps in the lifetime spectrum", "Title"], 
   Cell["Re-cooking a loose thread from Stephen Wolfram's \"Why Does \
 Biological Evolution Work?\" (2024)", "Subtitle"], 
-  Cell["Re-cooking a loose thread from Stephen Wolfram's \"Why Does \
-Biological Evolution Work?\" (2024)", "Subtitle"], 
-  Cell["Based on: commit b6de683, 2026-12-06T11:14:34+01:00", "Text"], 
-  Cell["Based on: commit b6de683, 2026-12-06T11:14:34+01:00", "Text"], 
-  Cell["The model", "Section"], Cell["The model", "Section"], 
-  Cell["A genotype is a 1D cellular automaton rule. The phenotype is the \
-pattern it grows from a seed. Fitness is lifetime: the number of steps until \
-the pattern dies out. Patterns that never die count as unfit. Here: 2 colors, \
-radius 2, left-right symmetric rules with the all-white neighborhood fixed to \
-white, which leaves 19 free bits, 524,288 rules.", "Text"], 
-  Cell["A genotype is a 1D cellular automaton rule. The phenotype is the \
-pattern it grows from a seed. Fitness is lifetime: the number of steps until \
-the pattern dies out. Patterns that never die count as unfit. Here: 2 colors, \
-radius 2, left-right symmetric rules with the all-white neighborhood fixed to \
-white, which leaves 19 free bits, 524,288 rules.", "Text"], 
-  Cell[BoxData["SetDirectory[\"/home/benj/repos/ruliobiology/posts/01-lifetim\
-e-gaps/../..\"];\nGet[\"wl/Ruliobiology.wl\"];\nlifes = \
+  Cell["Based on: commit 5f2e661, 2026-12-06T11:15:06+01:00", "Text"], 
+  Cell["The model", "Section"], Cell["A genotype is a 1D cellular automaton \
+rule. The phenotype is the pattern it grows from a seed. Fitness is lifetime: \
+the number of steps until the pattern dies out. Patterns that never die count \
+as unfit. Here: 2 colors, radius 2, left-right symmetric rules with the \
+all-white neighborhood fixed to white, which leaves 19 free bits, 524,288 \
+rules.", "Text"], Cell[BoxData["SetDirectory[\"/home/benj/repos/ruliobiology/\
+posts/01-lifetime-gaps/../..\"];\nGet[\"wl/Ruliobiology.wl\"];\nlifes = \
 Import[\"out/sym-k2r2-seed-1.wxf\"];\nfin = Select[lifes, # < Infinity \
 &];\n{Length[lifes], Length[fin], Max[fin]}"], "Input"], 
   Cell[BoxData[RowBox[{"{", RowBox[{"524288", ",", "77624", ",", "65"}], 
       "}"}]], "Output"], Cell["Wolfram reports 77,624 finite-lifetime rules \
 and a maximum lifetime of 65. The exhaustive sweep reproduces both numbers \
-exactly.", "Text"], Cell["Wolfram reports 77,624 finite-lifetime rules and a \
-maximum lifetime of 65. The exhaustive sweep reproduces both numbers \
 exactly.", "Text"], Cell["The longest-lived organism", "Section"], 
-  Cell["The longest-lived organism", "Section"], 
   Cell[BoxData["best = \
 SymmetricOutcomes[IntegerDigits[First@FirstPosition[lifes, 65] - 1, 2, 19], \
 2, 2];\nPatternPlot[best, 2, 2, 66]"], "Input"], 
@@ -4236,15 +4223,10 @@ SymmetricOutcomes[IntegerDigits[First@FirstPosition[lifes, 65] - 1, 2, 19], \
            "Droplines" -> {"freeformCursorMode" -> True, "placement" -> 
               {"x" -> "All", "y" -> "None"}}}}, "DefaultPlotStyle" -> 
         Automatic}]], "Output"], Cell["The spectrum has holes", "Section"], 
-  Cell["The spectrum has holes", "Section"], Cell["In the full 2-color \
-radius-2 space Wolfram found a rule with lifetime 308 but none with lifetime \
-300, and guessed that richer initial conditions would close such gaps. The \
-symmetric space already shows the effect: which lifetimes up to the maximum \
-are never realized?", "Text"], Cell["In the full 2-color radius-2 space \
-Wolfram found a rule with lifetime 308 but none with lifetime 300, and \
-guessed that richer initial conditions would close such gaps. The symmetric \
-space already shows the effect: which lifetimes up to the maximum are never \
-realized?", "Text"], 
+  Cell["In the full 2-color radius-2 space Wolfram found a rule with lifetime \
+308 but none with lifetime 300, and guessed that richer initial conditions \
+would close such gaps. The symmetric space already shows the effect: which \
+lifetimes up to the maximum are never realized?", "Text"], 
   Cell[BoxData["missing1 = Complement[Range[Max[fin]], Union[fin]]"], 
    "Input"], 
   Cell[BoxData[RowBox[{"{", RowBox[{"25", ",", "27", ",", "28", ",", "30", 
@@ -4453,14 +4435,8 @@ FrameLabel -> {\"lifetime\", \"number of rules\"}, ImageSize -> Medium]"],
          WorkingPrecision -> 15.954589770191003, RotateLabel -> 0]}, 
       PlotInteractivity :> True}]], "Output"], Cell["Above lifetime 24 most \
 values are missing: the long-lived rules are rare isolated points on a \
-power-law tail, not a continuum.", "Text"], Cell["Above lifetime 24 most \
-values are missing: the long-lived rules are rare isolated points on a \
 power-law tail, not a continuum.", "Text"], 
   Cell["Do richer seeds fill the holes?", "Section"], 
-  Cell["Do richer seeds fill the holes?", "Section"], 
-  Cell[
-   "Same sweep, but grown from two adjacent black cells (cap 120 steps).", 
-   "Text"], 
   Cell[
    "Same sweep, but grown from two adjacent black cells (cap 120 steps).", 
    "Text"], Cell[BoxData["lifes2 = \
@@ -4484,16 +4460,8 @@ Max[fin2], missing2}"], "Input"],
 shorter maximum (39) and its own holes, and the union of both seeds still \
 misses most lifetimes from 27 to 64. In this small space, \"use a different \
 seed\" does not close the gaps; it gives a different sparse spectrum.", 
-   "Text"], Cell["No. The two-cell seed has a shorter maximum (39) and its \
-own holes, and the union of both seeds still misses most lifetimes from 27 to \
-64. In this small space, \"use a different seed\" does not close the gaps; it \
-gives a different sparse spectrum.", "Text"], Cell["Loose threads left", 
-   "Section"], Cell["Loose threads left", "Section"], 
+   "Text"], Cell["Loose threads left", "Section"], 
   Cell["Is the hole pattern a property of the rule space (lifetime is a sum \
 of a few quasi-independent \"mechanism\" durations) or of the seed? A cheap \
 next test: decompose each long-lived pattern into its interacting structures \
-and check whether lifetimes add.", "Text"], Cell["Is the hole pattern a \
-property of the rule space (lifetime is a sum of a few quasi-independent \
-\"mechanism\" durations) or of the seed? A cheap next test: decompose each \
-long-lived pattern into its interacting structures and check whether \
-lifetimes add.", "Text"]}]
+and check whether lifetimes add.", "Text"]}]

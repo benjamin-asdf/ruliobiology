@@ -32,7 +32,7 @@ cells = {
   text["Same sweep, but grown from two adjacent black cells (cap 120 steps)."],
   code["lifes2 = Import[\"out/sym-k2r2-seed-11.wxf\"];\nfin2 = Select[lifes2, # < Infinity &];\nmissing2 = Complement[Range[Max[fin2]], Union[fin2]];\n{Length[fin2], Max[fin2], missing2}"],
   code["Complement[Range[65], Union[fin, fin2]]"],
-  text["No. The two-cell seed has a shorter maximum (39) and its own holes, and the union of both seeds still misses most lifetimes from 27 to 64. In this small space, \"use a different seed\" does not close the gaps; it gives a different sparse spectrum."],
+  text["No. The two-cell seed has a shorter maximum (39) and its own holes, and the union of both seeds still misses 35 of the 41 lifetimes from 25 to 65. In this small space, \"use a different seed\" does not close the gaps; it gives a different sparse spectrum."],
 
   Cell["Loose threads left", "Section"],
   text["Is the hole pattern a property of the rule space (lifetime is a sum of a few quasi-independent \"mechanism\" durations) or of the seed? A cheap next test: decompose each long-lived pattern into its interacting structures and check whether lifetimes add."]
@@ -45,7 +45,7 @@ evalCell[Cell[BoxData[src_String], "Input"]] := Module[{res = ToExpression[src],
   out = If[Head[res] === Graphics || Head[res] === Graphics3D,
     n++; Export[FileNameJoin[{here, "fig-" <> ToString[n] <> ".png"}], res, ImageResolution -> 144];
     <|"png" -> "fig-" <> ToString[n] <> ".png"|>,
-    <|"text" -> ToString[Short[res, 6], InputForm]|>];
+    <|"text" -> ToString[res, InputForm]|>];
   {Cell[BoxData[src], "Input"], Cell[BoxData[ToBoxes[res]], "Output"], <|"src" -> src|> ~Join~ out}];
 evalCell[c_] := {c, {}, c};
 
