@@ -1,0 +1,57 @@
+(* ::Package:: *)
+(* Minimal model of biological evolution, after Wolfram (May 2024):
+   genotype = 1D CA rule, phenotype = pattern from a seed, fitness = lifetime. *)
+
+BeginPackage["Ruliobiology`"];
+
+RuleCode::usage = "RuleCode[outs, k] gives the rule number for outcome list outs (case index 1 = all-zero neighborhood).";
+Lifetime::usage = "Lifetime[outs, k, r, cap, seed] gives the number of steps until the pattern dies, or Infinity.";
+SymmetricOutcomes::usage = "SymmetricOutcomes[bits, k, r] expands free outcomes for left-right symmetric rules.";
+SymmetricClasses::usage = "SymmetricClasses[k, r] lists the classes of mirror-equivalent neighborhoods (all-zero first).";
+AdaptiveRun::usage = "AdaptiveRun[k, r, steps, fitness] runs single-point-mutation adaptive evolution from the null rule.";
+PatternPlot::usage = "PatternPlot[outs, k, r, t] plots the pattern grown from a single cell.";
+
+Begin["`Private`"];
+
+(* CellularAutomaton numbers cases from the highest neighborhood down:
+   digit i of the rule number is the outcome of neighborhood value i. *)
+RuleCode[outs_List, k_] := FromDigits[Reverse[outs], k];
+
+neighborhood[i_, k_, r_] := IntegerDigits[i, k, 2 r + 1];
+
+SymmetricClasses[k_, r_] := SymmetricClasses[k, r] =
+  GatherBy[Range[0, k^(2 r + 1) - 1],
+    Sort[{FromDigits[neighborhood[#, k, r], k],
+          FromDigits[Reverse@neighborhood[#, k, r], k]}] &];
+
+SymmetricOutcomes[free_List, k_, r_] := Module[{cls = SymmetricClasses[k, r], outs},
+  outs = ConstantArray[0, k^(2 r + 1)];
+  MapThread[(outs[[#1 + 1]] = #2) &,
+    {cls[[2 ;;]], free}];
+  outs];
+
+Lifetime[outs_List, k_, r_, cap_ : 1000, seed_ : {1}] := Module[{rows, pos},
+  rows = CellularAutomaton[{RuleCode[outs, k], k, r}, {seed, 0}, {{0, cap}, All}];
+  pos = FirstPosition[rows, row_ /; Max[row] == 0, None, {1}, Heads -> False];
+  If[pos === None, Infinity, First[pos] - 1]];
+
+PatternPlot[outs_List, k_, r_, t_, seed_ : {1}] :=
+  ArrayPlot[CellularAutomaton[{RuleCode[outs, k], k, r}, {seed, 0}, {{0, t}, All}],
+    ColorRules -> {0 -> White, 1 -> RGBColor["#e8a33d"], 2 -> RGBColor["#c2410c"],
+                   3 -> RGBColor["#1d4ed8"], 4 -> RGBColor["#15803d"]},
+    Frame -> False, ImageSize -> Small];
+
+(* Accept a mutation when fitness does not decrease; fitness -Infinity = rejected. *)
+AdaptiveRun[k_, r_, steps_, fitness_] := Module[
+  {n = k^(2 r + 1), outs, f, cand, fc, case, history = {}},
+  outs = ConstantArray[0, n]; f = fitness[outs];
+  Do[
+    case = RandomInteger[{2, n}];
+    cand = ReplacePart[outs, case -> RandomChoice[DeleteCases[Range[0, k - 1], outs[[case]]]]];
+    fc = fitness[cand];
+    If[fc >= f, outs = cand; If[fc > f, AppendTo[history, {i, fc, outs}]]; f = fc],
+    {i, steps}];
+  <|"Outcomes" -> outs, "Fitness" -> f, "History" -> history|>];
+
+End[];
+EndPackage[];
