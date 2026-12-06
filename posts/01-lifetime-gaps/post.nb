@@ -110814,7 +110814,7 @@ Biological Evolution Work?\" (2024)", "Subtitle"],
           BaselinePosition -> {1, 1}] & ), InterpretationFunction -> 
         (RowBox[{"Labeled", "[", RowBox[{#1, ",", #2, ",", 
              RowBox[{"{", "}"}]}], "]"}] & )]}, "RowWithSeparators"]], 
-   "Output"], Cell["Based on: commit 8b982d6, 2026-12-06T11:23:52+01:00", 
+   "Output"], Cell["Based on: commit 118b173, 2026-12-06T11:24:59+01:00", 
    "Text"], Cell["The model", "Section"], Cell["A genotype is a 1D cellular \
 automaton rule. The phenotype is the pattern it grows from a seed. Fitness is \
 lifetime: the number of steps until the pattern dies out. Patterns that never \
