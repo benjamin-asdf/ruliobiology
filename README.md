@@ -4,6 +4,14 @@ Re-cooking and extending loose threads from Stephen Wolfram's biology posts
 (minimal model of evolution: genotype = cellular automaton rule, phenotype = its
 pattern, fitness = lifetime).
 
+The posts are published on my blog: [My Evolvability Angle on
+Ruliobiology](https://benjamin-schwerdtner.de/evolvability-angle-on-ruliobiology.html),
+with the [series
+overview](https://benjamin-schwerdtner.de/ruliobiology/03-evolvability-0/evolvability_0.html)
+and [part 1: a parametric
+mutator](https://benjamin-schwerdtner.de/ruliobiology/03-evolvability-1/evolvability_1.html).
+More at [benjamin-schwerdtner.de](https://benjamin-schwerdtner.de/).
+
 Compute budget: every development iteration under 1 s, every final experiment
 run under 10 min. Final runs cache their results in `out/` (git-ignored); posts
 only read the cache.
