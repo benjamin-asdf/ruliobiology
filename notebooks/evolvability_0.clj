@@ -41,11 +41,12 @@
 ;;
 ;; ### Where this comes from
 ;;
-;; The series grows out of my notes on *meta-adaptationism*: the idea that
-;; evolvability is itself an adaptation, and that adaptations about adaptations
-;; are where evolution gets its creativity
+;; The series grows out of my notes on *meta-adaptationism*
 ;; ([metaevolution.org](https://github.com/benjamin-asdf/clj-push3-play/blob/main/ideas/metaevolution.org),
-;; [BIG_IDEAS.org](https://github.com/benjamin-asdf/clj-push3-play/blob/main/ideas/BIG_IDEAS.org)). Those notes already sketch most of
+;; [BIG_IDEAS.org](https://github.com/benjamin-asdf/clj-push3-play/blob/main/ideas/BIG_IDEAS.org)).
+;; They conjecture that evolvability is itself an adaptation, and speculate that
+;; adaptations about adaptations are a source of evolution's creativity. Neither
+;; is established; this series is one way of testing the first. Those notes already sketch most of
 ;; the angles below: a genomic mutation operator, mutation that reads epigenetic
 ;; marks, a `Compose(A, B)` operator for symbiogenesis, many-sided selection, and
 ;; Watson's claim that natural selection is divide and conquer rather than hill
