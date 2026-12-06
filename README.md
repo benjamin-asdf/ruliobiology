@@ -1,0 +1,41 @@
+# ruliobiology
+
+Re-cooking and extending loose threads from Stephen Wolfram's biology posts
+(minimal model of evolution: genotype = cellular automaton rule, phenotype = its
+pattern, fitness = lifetime).
+
+Compute budget: every development iteration under 1 s, every final experiment
+run under 10 min. Final runs cache their results in `out/` (git-ignored); posts
+only read the cache.
+
+## Posts
+
+| Post | Tooling | Thread |
+|---|---|---|
+| `posts/01-lifetime-gaps/post.nb` (+ `post.html`) | plain Wolfram Language | Which lifetimes never occur, and do richer seeds fill the holes? |
+| `posts/02-exact-lifetime/exact_lifetime.html` | Clojure + Wolframite + Clay | Can adaptive evolution hit an exact lifetime? |
+
+## Layout
+
+- `wl/Ruliobiology.wl`: shared package (`Lifetime`, `AdaptiveRun`, `ExactTargetRun`, `SymmetricOutcomes`, `PatternPlot`).
+- `scripts/`: final runs in Wolfram Language.
+- `src/ruliobiology/`: Clojure experiment and Clay render entry points.
+- `notebooks/`: Clay notebooks.
+
+## Rebuild
+
+Requires an activated Wolfram Engine (15.0, `/opt/WolframEngine`).
+
+```sh
+# Post 1: final run, about 2 min, then build in a few seconds
+wolframscript -file scripts/lifetime_gaps.wls
+wolframscript -file posts/01-lifetime-gaps/build.wls "commit $(git rev-parse --short HEAD), $(date -Iseconds)"
+
+# Post 2: final run, about 1.5 min (dev variant: replace final with dev, under 1 s), then render
+export WOLFRAM_INSTALL_PATH=/opt/WolframEngine
+clojure -M:dev -m ruliobiology.exact-lifetime final
+clojure -M:dev -m ruliobiology.render
+```
+
+`scripts/check_symmetric_k2r2.wls` reproduces Wolfram's published count (77,624
+finite-lifetime symmetric 2-color radius-2 rules, maximum lifetime 65) in about 50 s.

@@ -11,4 +11,4 @@ t = AbsoluteTiming[
 fin = Select[lifes, # < Infinity &];
 Print["seconds: ", Round[t]];
 Print["finite: ", Length[fin], "  max: ", Max[fin]];
-Export[FileNameJoin[{Directory[], "out", "symmetric-k2r2-lifetimes.wxf"}], lifes];
+
