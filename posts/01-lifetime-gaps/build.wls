@@ -47,7 +47,7 @@ evalCell[Cell[BoxData[src_String], "Input"]] := Module[{res = ToExpression[src],
     <|"png" -> "fig-" <> ToString[n] <> ".png"|>,
     <|"text" -> ToString[Short[res, 6], InputForm]|>];
   {Cell[BoxData[src], "Input"], Cell[BoxData[ToBoxes[res]], "Output"], <|"src" -> src|> ~Join~ out}];
-evalCell[c_] := {c, Nothing, c};
+evalCell[c_] := {c, {}, c};
 
 evaluated = evalCell /@ cells;
 Put[Notebook[Flatten[evaluated[[All, 1 ;; 2]]]], FileNameJoin[{here, "post.nb"}]];
