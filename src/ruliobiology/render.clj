@@ -1,16 +1,32 @@
 (ns ruliobiology.render
-  "Renders the Clay notebook to posts/02-exact-lifetime without opening a browser.
-  clojure -M:dev -m ruliobiology.render"
+  "Renders a Clay notebook to its post directory without opening a browser.
+  clojure -M:dev -m ruliobiology.render              ;; post 2
+  clojure -M:dev -m ruliobiology.render evolvability-1   ;; or evolvability-0 (overview)"
   (:require [scicloj.clay.v2.api :as clay]
-            [wolframite.core :as wl]))
+            [wolframite.core :as wl]
+            [ruliobiology.fold-code :as fold-code]
+            [clojure.string :as str]))
 
-(defn -main [& _]
-  (clay/make! {:source-path "notebooks/exact_lifetime.clj"
-               :base-target-path "posts/02-exact-lifetime"
-               :format [:html]
-               :run-quarto false
-               :show false
-               :browse false})
+(def posts
+  {"exact-lifetime" {:source-path "notebooks/exact_lifetime.clj"
+                     :base-target-path "posts/02-exact-lifetime"}
+   "evolvability-0" {:source-path "notebooks/evolvability_0.clj"
+                     :base-target-path "posts/03-evolvability-0"}
+   "evolvability-1" {:source-path "notebooks/evolvability_1.clj"
+                     :base-target-path "posts/03-evolvability-1"}})
+
+(defn html-path [{:keys [source-path base-target-path]}]
+  (str base-target-path "/"
+       (-> source-path (str/replace #"^.*/" "") (str/replace #"\.clj$" ".html"))))
+
+(defn -main [& [post]]
+  (let [spec (posts (or post "exact-lifetime"))]
+    (clay/make! (merge spec
+                       {:format [:html]
+                        :run-quarto false
+                        :show false
+                        :browse false}))
+    (fold-code/fold-file! (html-path spec)))
   (wl/stop!)
   (shutdown-agents)
   (System/exit 0))

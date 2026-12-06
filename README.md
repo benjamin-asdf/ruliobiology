@@ -14,6 +14,8 @@ only read the cache.
 |---|---|---|
 | `posts/01-lifetime-gaps/post.nb` (+ `post.html`) | plain Wolfram Language | Which lifetimes never occur, and do richer seeds fill the holes? |
 | `posts/02-exact-lifetime/exact_lifetime.html` | Clojure + Wolframite + Clay | Can adaptive evolution hit an exact lifetime? |
+| `posts/03-evolvability-0/evolvability_0.html` | Clay (text only) | My evolvability angle on ruliobiology: series overview (meta-evolution, modularity, symbiogenesis, sex, divide and conquer) |
+| `posts/03-evolvability-1/evolvability_1.html` | Clojure simulator + Wolframite + Clay | My evolvability angle on ruliobiology, part 1: what happens when the mutator itself evolves? |
 
 ## Layout
 
@@ -35,6 +37,12 @@ wolframscript -file posts/01-lifetime-gaps/build.wls "commit $(git rev-parse --s
 export WOLFRAM_INSTALL_PATH=/opt/WolframEngine
 clojure -M:dev -m ruliobiology.exact-lifetime final
 clojure -M:dev -m ruliobiology.render
+
+# Post 3: final run, about 2 min (dev: replace final with dev), lifetime cross-check, render
+clojure -M:dev -m ruliobiology.evolvability final
+clojure -M:dev -m ruliobiology.check-lifetime
+clojure -M:dev -m ruliobiology.render evolvability-1
+clojure -M:dev -m ruliobiology.render evolvability-0   # series overview
 ```
 
 `scripts/check_symmetric_k2r2.wls` reproduces Wolfram's published count (77,624
