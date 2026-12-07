@@ -55,7 +55,17 @@
   {:control "fixed Mut" :control-tour "fixed Mut + tournament"
    :linked "M inside each genome" :linked-tour "M inside each genome + tournament"
    :split "M as its own population" :fixed-late "fixed Mut = point late"
-   :split-tour "M as its own population + tournament"})
+   :split-tour "M as its own population + tournament"
+   :two-point "fixed Mut = two point mutations"
+   :random-m "random M from the language, no selection"
+   :replay-shuffled "evolved M's replayed, time shuffled"
+   :replay-timed "evolved M's replayed at their time"
+   :schedule "hand schedule: point early, then point late"})
+
+^:kindly/hide-code
+(def hard
+  "The control run of section 5 (ruliobiology.evolvability-2b)."
+  (ev/cached "out/evolvability-2b.edn"))
 
 ^:kindly/hide-code
 (defn organism-uri [rule steps width]
@@ -87,23 +97,47 @@
 
 ;; ## Findings
 ;;
-;; - **There are better mutation operators than Wolfram's, and selection on M
-;;   finds them.** A separate population of M's, selected by the improvements each
-;;   produces, raises the median final lifetime from 816 to 1489. 7 of its 8
-;;   replicates beat every replicate of the fixed Mut.
-;; - **No single operator does it. The good M changes over time.** Early in
-;;   evolution the M population favours mutating cases that fire early in
-;;   development. Later it switches to cases that fire late, and spares the early
-;;   development that Wolfram finds conserved. Fixing M to the operator it ends
-;;   with, point mutation on late cases, makes evolution worse than Wolfram's
-;;   (median 314). So M has to keep evolving.
+;; - **An evolving M population beats Wolfram's operator, but most of that is not
+;;   new.** A separate population of M's, selected by the improvements each
+;;   produces, raises the median final lifetime from 816 to 1489. Wolfram already
+;;   reports that other strategies "get to a given result in fewer adaptive steps,
+;;   or … ultimately get further than our usual strategy ever does", above all
+;;   several mutations per step, and that this does not change his conclusions
+;;   ([2025, appendix](https://writings.stephenwolfram.com/2025/11/whats-special-about-life-bulk-orchestration-and-the-rulial-ensemble-in-biology-and-beyond/#appendix-different-adaptive-strategies);
+;;   [2024, other adaptive evolution strategies](https://writings.stephenwolfram.com/2024/05/why-does-biological-evolution-work-a-minimal-model-for-biological-evolution-and-other-adaptive-processes/#other-adaptive-evolution-strategies)).
+;;   The evolved M's carry 1.5 to 1.9 operations per attempt. Two point mutations
+;;   per attempt alone reach 1155, and a random M from the same language 1172
+;;   ([section 5](#5.-controls:-what-does-selection-on-m-add%3F)).
+;; - **What selection on M adds is the mix of operations, about a quarter more
+;;   lifetime.** Replaying the evolved M's in shuffled time order reaches 1463, as
+;;   far as the evolving population itself and well beyond the random language
+;;   (1172). The mix is mostly point mutations of cases that fire late or never,
+;;   plus plain point mutations.
+;; - **There is no schedule (corrected).** An earlier version of this post said M
+;;   has to keep evolving, because the M population first favours early cases and
+;;   then late ones. The controls do not support that: replaying the M's at the
+;;   time they were held (1392) does no better than replaying them shuffled, and a
+;;   hand-written switch from early to late cases does badly (601). The fixed
+;;   late-case operator (314) fails for lack of the mix, not of the timing.
+;; - **Possibly new: operators that read development make it conserved.** Wolfram
+;;   finds early development conserved along a lineage and explains it by the
+;;   subset of rule cases used early freezing under selection
+;;   ([2026](https://writings.stephenwolfram.com/2026/10/endless-forms-most-beautiful-and-most-wonderful-ruliobiology-and-the-theoretical-foundations-of-biological-form/#conservation-of-development-in-rulioorganisms)).
+;;   With his operator, the breakthroughs after attempt 500 share a median of 5
+;;   initial rows; with the evolved M's 35, with the random language 26. Part of
+;;   this holds by construction: a mutation of a case that does not fire in the
+;;   first 30 steps cannot change them. The point is that selection on M picks
+;;   such operators because they work better, so conservation can come from the
+;;   mutation process as well as from selection on E.
 ;; - **An M carried inside the genome no longer collapses, but gains nothing**
 ;;   (median 717). Its main invention is a selfish operation: `dup` copies itself
 ;;   and fills M, the way transposons do.
 ;; - **Selecting E well matters most.** A tournament between lineages lifts every
-;;   arm to the 2000-step cap. On top of it, an evolving M still gets there a bit
-;;   faster (median 162 or 175 attempts to lifetime 1000, against 226), but the
-;;   replicate ranges overlap.
+;;   arm to the 2000-step cap. The approach is not new: Wolfram lists the same
+;;   "collaborative" strategy, where paths are reset to the best found so far
+;;   ([2025, appendix](https://writings.stephenwolfram.com/2025/11/whats-special-about-life-bulk-orchestration-and-the-rulial-ensemble-in-biology-and-beyond/#appendix-different-adaptive-strategies)).
+;;   On top of it, an evolving M still gets there a bit faster (median 162 or 175
+;;   attempts to lifetime 1000, against 226), but the replicate ranges overlap.
 
 ;; ## The organisms
 
@@ -401,10 +435,106 @@
 ;; lifetime 1000 do so in a median of 437 attempts, faster than the fixed Mut's
 ;; 741), and the rest are stuck.
 
+;; The schedule reading of this section does not survive the controls of the
+;; next section.
+
+;; ## 5. Controls: what does selection on M add?
+;;
+;; The split arm beats the fixed Mut, but it differs from it in three ways at once:
+;; its M's make more than one change per attempt (1.5 to 1.9 operations on
+;; average), they draw from a richer language, and they are selected. Wolfram
+;; already reports that several mutations per step help
+;; ([2025, appendix](https://writings.stephenwolfram.com/2025/11/whats-special-about-life-bulk-orchestration-and-the-rulial-ensemble-in-biology-and-beyond/#appendix-different-adaptive-strategies)).
+;; Five controls take the ingredients apart, none of them with selection on M
+;; ([code](https://github.com/benjamin-asdf/ruliobiology/blob/main/src/ruliobiology/evolvability_2b.clj)):
+;;
+;; - **two point mutations:** a fixed Mut that makes two point mutations per
+;;   attempt: more changes, no language.
+;; - **random M from the language:** every attempt draws a fresh M of one or two
+;;   random operations: the language and the number of changes.
+;; - **evolved M's replayed, time shuffled:** every attempt draws an M from all the
+;;   M's the split run of the same replicate ever held: the evolved mix, without
+;;   its timing.
+;; - **evolved M's replayed at their time:** every attempt draws an M from what that
+;;   split run held at the same attempt: mix and timing, but no feedback from the
+;;   lineages at hand.
+;; - **hand schedule:** point early for the first 200 attempts, point late after.
+;;
+;; Same testbed, 8 replicates of 32 lineages each, 1500 attempts.
+
+^:kindly/hide-code
+(def control-arms
+  [:control :two-point :random-m :replay-shuffled :replay-timed :split :schedule :fixed-late])
+
+^:kindly/hide-code
+(defn finals [arm]
+  (or (get-in hard [:finals arm])
+      (vec (for [run (:runs result) :when (= arm (:arm run))] (mapv :fit (:final run))))))
+
+^:kindly/hide-code
+(defn first-hits [arm]
+  (or (get-in hard [:first-hits arm])
+      (vec (for [run (:runs result) :when (= arm (:arm run))] (mapv :first-hit (:final run))))))
+
+(kind/table
+ {:column-names ["arm" "median final lifetime" "replicate medians, min to max"
+                 "reach 1000" "median attempts to 1000"]
+  :row-vectors
+  (for [a control-arms
+        :let [fs (apply concat (finals a))
+              reps (sort (map median (finals a)))
+              hits (keep #(get % 1000) (apply concat (first-hits a)))]]
+    [(arm-names a) (median fs) (str (first reps) " to " (last reps))
+     (format "%d of 256" (count hits)) (median hits)])})
+
+;; Two point mutations per attempt already take the median from 816 to 1155, and
+;; the random language adds little to that (1172). This part is Wolfram's
+;; observation again. The evolved mix, replayed in shuffled order, reaches 1463,
+;; about as far as the evolving population (1489): selection on M found a better
+;; mix of operations, and that is all it found. Timing adds nothing: replayed at
+;; their time the M's reach 1392, and the hand schedule, early cases first, does
+;; worse than Wolfram's operator. Section 4's schedule was a reading of the
+;; population's history, not a cause of its success.
+;;
+;; **Conserved development.** Wolfram's measure from
+;; [Endless Forms](https://writings.stephenwolfram.com/2026/10/endless-forms-most-beautiful-and-most-wonderful-ruliobiology-and-the-theoretical-foundations-of-biological-form/#conservation-of-development-in-rulioorganisms):
+;; for each lineage, the number of initial rows of development (up to 60) that all
+;; its breakthrough rules from attempt 500 on share, together with the rule it held
+;; at attempt 500. Lineages with no breakthrough after attempt 500 are left out.
+
+(kind/table
+ {:column-names ["arm" "median conserved rows" "lineages measured"]
+  :row-vectors
+  (for [a control-arms
+        :let [ds (keep :depth (apply concat (get-in hard [:conservation a])))]]
+    [(arm-names a) (median ds) (count ds)])})
+
+;; Wolfram's operator conserves a median of 5 rows, two point mutations 7. Every
+;; arm with class-targeted operations conserves far more: 26 for the random
+;; language, 31 to 35 for the evolved M's, 60 (the whole window) for the hand
+;; schedule, which after attempt 200 only touches late cases. Some of this holds by
+;; construction: a case that does not fire in the first 30 steps cannot change
+;; them, so `point late` and `point unused` leave those rows alone. What is not by
+;; construction is that selection on M favours these operations, and that among
+;; the arms without hand-made rules (fixed Mut, two point mutations, random
+;; language, evolved M's) more conservation goes with longer lifetimes. The hand
+;; schedule conserves most and evolves badly. The fixed late-case operator
+;; conserves least: its stuck organisms die within 30 steps, so every case they use
+;; fires early and it falls back to plain point mutation. Wolfram explains conservation by the early
+;; rule cases freezing under selection on E. Here it can also come from the
+;; mutation process, because sparing early development pays.
+
 ;; ## What it shows
 ;;
-;; - **Good operators exist, and selection on M finds them.** That is the
-;;   central claim of the evolvability literature, and this model now shows it.
+;; - **Better operators than Wolfram's exist, but that is not new.** Wolfram
+;;   reports it himself, for several mutations per step and other strategies, and
+;;   finds it does not change his conclusions
+;;   ([2025, appendix](https://writings.stephenwolfram.com/2025/11/whats-special-about-life-bulk-orchestration-and-the-rulial-ensemble-in-biology-and-beyond/#appendix-different-adaptive-strategies)).
+;;   Most of the split arm's gain comes from making more than one change per
+;;   attempt (section 5).
+;; - **Selection on M finds a better mix of operations.** The evolved M's,
+;;   replayed without their timing, reach 1463 against 1172 for random M's from the
+;;   same language. That is the part selection on M contributes.
 ;; - **An M population with credit now speeds evolution up.** The split arm
 ;;   reaches a median final lifetime of 1489, against 816 for the fixed Mut. Its
 ;;   lineages reach lifetime 1000 in a median of 526 attempts against 741, and 172
@@ -422,10 +552,20 @@
 ;;   pattern Wolfram describes as conserved early development, here produced as a
 ;;   preference of M rather than observed in E. It works only because the operation
 ;;   reads each organism's own development, which a parametric M could not.
-;; - **And M has to keep evolving.** The preference shifts from early to late
-;;   cases as the organisms grow older, and the fixed `point late` operator, the
-;;   end point of that shift, does worse than Wolfram's (median 314 against 816).
-;;   What the M population supplies is a schedule, not one operator.
+;; - **M does not have to keep evolving (corrected).** The preference shifts
+;;   from early to late cases as the organisms grow older, and the fixed `point
+;;   late` operator, the end point of that shift, does worse than Wolfram's
+;;   (median 314 against 816). An earlier version of this post concluded that the
+;;   M population supplies a schedule. Section 5 says otherwise: the evolved M's
+;;   replayed in shuffled order do as well as the evolving population, and a hand
+;;   schedule from early to late cases does badly. What `point late` alone lacks
+;;   is the rest of the mix.
+;; - **Conserved development may come from the mutation process.** Operators
+;;   that read development leave a median of 26 to 35 initial rows unchanged over
+;;   a lineage's later breakthroughs, against 5 for Wolfram's operator. Wolfram
+;;   explains conservation by selection on E; here selection on M also favours
+;;   operators that spare early development. This is the one finding of this post
+;;   that I have not found in Wolfram's biology posts.
 ;; - **With a tournament, the M population still helps a little.** Median
 ;;   attempts to lifetime 1000: 162 against 226 for the fixed Mut with tournament
 ;;   (per replicate 120 to 207 against 89 to 289). Like the linked M with a
@@ -450,6 +590,10 @@
 ;;   matters more than anything M does. Both tournament arms run into the cap of
 ;;   2000 steps, so their final lifetimes cannot be compared, only the time to get
 ;;   there.
+;;   The approach is not new: Wolfram lists the same "collaborative" strategy,
+;;   paths reset every so often to the best found so far, among those that "can
+;;   have significant effects" in particular cases
+;;   ([2025, appendix](https://writings.stephenwolfram.com/2025/11/whats-special-about-life-bulk-orchestration-and-the-rulial-ensemble-in-biology-and-beyond/#appendix-different-adaptive-strategies)).
 ;; - **With a tournament, M inside the genome gives a small edge.** Median attempts
 ;;   to lifetime 1000: 175 against 226 for the fixed Mut with tournament, and per
 ;;   replicate 112 to 260 against 89 to 289. The ranges overlap. In 5 of the 8
@@ -485,4 +629,5 @@
 ;;
 ;; - Spector, L. and Robinson, A. (2002). Genetic programming and autoconstructive evolution with the Push programming language. *Genetic Programming and Evolvable Machines* 3, 7–40.
 ;; - Wolfram, S. (2024). [Why Does Biological Evolution Work? A Minimal Model for Biological Evolution and Other Adaptive Processes](https://writings.stephenwolfram.com/2024/05/why-does-biological-evolution-work-a-minimal-model-for-biological-evolution-and-other-adaptive-processes/).
+;; - Wolfram, S. (2025). [What's Special about Life? Bulk Orchestration and the Rulial Ensemble in Biology and Beyond](https://writings.stephenwolfram.com/2025/11/whats-special-about-life-bulk-orchestration-and-the-rulial-ensemble-in-biology-and-beyond/), appendix "Different Adaptive Strategies".
 ;; - Wolfram, S. (2026). [Endless Forms Most Beautiful and Most Wonderful: Ruliobiology and the Theoretical Foundations of Biological Form](https://writings.stephenwolfram.com/2026/10/endless-forms-most-beautiful-and-most-wonderful-ruliobiology-and-the-theoretical-foundations-of-biological-form/).
