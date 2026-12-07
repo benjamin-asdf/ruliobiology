@@ -77,9 +77,21 @@
       (with-image-files page-path)
       with-lazy-images))
 
+(defn remove-orphan-images!
+  "Deletes inline-*.<ext> files next to the page that the page no longer references."
+  [html page-path]
+  (let [page (io/file page-path)
+        dir (io/file (.getParentFile page) (str (str/replace (.getName page) #"\.html$" "") "_files"))]
+    (doseq [^java.io.File f (.listFiles dir)
+            :when (and (str/starts-with? (.getName f) "inline-")
+                       (not (str/includes? html (.getName f))))]
+      (.delete f))))
+
 (defn slim-file! [path]
-  (let [before (.length (io/file path))]
-    (spit path (slimmed (slurp path) path))
+  (let [before (.length (io/file path))
+        html (slimmed (slurp path) path)]
+    (spit path html)
+    (remove-orphan-images! html path)
     {:path path :kb-before (quot before 1024) :kb-after (quot (.length (io/file path)) 1024)}))
 
 (defn -main [& paths]
