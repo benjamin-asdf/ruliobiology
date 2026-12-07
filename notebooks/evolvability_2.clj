@@ -606,6 +606,50 @@
 ;;   when selection can only say "don't get worse", it selects M for robustness,
 ;;   not for evolvability.
 
+;; ## Speculation: the genome as a parliament
+;;
+;; This section is conjecture, not a result. `dup` is a selfish element: it
+;; spreads because it copies itself, not because it helps the organism. In real
+;; genomes such elements do not go unanswered. In primates, the KRAB zinc finger
+;; genes ZNF91 and ZNF93 evolved to repress the L1 and SVA retrotransposons, and
+;; one L1 subfamily escaped ZNF93 by losing its binding site
+;; ([Jacobs et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4268317/)).
+;; Take the logic of `dup` one step further, then: once selfish operations exist,
+;; countermeasures pay, and the genome becomes a system of checks and balances
+;; that evolved, not one that was designed.
+;;
+;; There are several pictures of what such a genome is:
+;;
+;; - **A robot.** Dawkins' "gigantic lumbering robot": the organism as a machine
+;;   whose parts serve the same genes. David Haig, in *From Darwin to Derrida*
+;;   (2020), rejects this as misleading, because unlike machines, organisms are
+;;   marked by conflict between their parts
+;;   ([Clarke's review](https://journals.uvic.ca/index.php/pir/article/view/20222)).
+;; - **A parliament.** Egbert Leigh's "parliament of genes" (1971): an element that
+;;   cheats harms all the others, so the majority evolves to suppress it. Scott
+;;   and West modelled this and found that even large potential conflict often
+;;   has negligible effect on the individual
+;;   ([Scott and West 2019](https://doi.org/10.1038/s41467-019-13169-3)).
+;; - **An arms race.** No settlement, only escalation: suppressors, escapes, new
+;;   suppressors, as with ZNF93 and L1.
+;; - **Domestication.** The host turns the selfish element into something useful.
+;;   For the KRAB zinc fingers, Ecco, Imbeault and Trono argue that "an arms race
+;;   turned into a massive enterprise of domestication"
+;;   ([2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC7117961/)).
+;; - **A divided self.** Haig's analogy: conflict within the genome is like
+;;   conflict within a person's mind, which puts the organism as one autonomous
+;;   agent in doubt ([Okasha's review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8429164/)).
+;;
+;; The mutation language can tell these apart. Give M an operation that acts on
+;; other operations, for instance one that deletes a `dup` from the child's M,
+;; and let it evolve. If suppressors spread and `dup` falls back, that is the
+;; parliament; if `dup` variants appear that the suppressor cannot see, and the
+;; two cycle, that is the arms race; if `dup` ends up copying useful operations
+;; and stays, that is domestication. In this run nothing could answer `dup`,
+;; because it cost the rule nothing. Whether a defence evolves at all should
+;; depend on whether `dup` hurts the lineage, for instance by filling M and
+;; freezing it, and on whether lineages compete.
+
 ;; ## Loose threads
 ;;
 ;; - **Raise the cap.** The tournament arms saturate at 2000 steps. A higher cap,
