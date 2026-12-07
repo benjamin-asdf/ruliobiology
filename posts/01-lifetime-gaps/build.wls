@@ -22,6 +22,11 @@ cells = {
   Cell["Gallery", "Gallery"],
   text["Based on: " <> basedOn],
 
+  Cell["Findings", "Section"],
+  text["The symmetric 2-color radius-2 space reproduces Wolfram's numbers exactly: 77,624 finite-lifetime rules, maximum lifetime 65."],
+  text["The lifetime spectrum has holes: above lifetime 24 most values are never realized. The long-lived rules are rare isolated points on a power-law tail, not a continuum."],
+  text["Richer seeds do not fill them: grown from two cells, the space has its own holes, and both seeds together still miss 35 of the 41 lifetimes from 25 to 65."],
+
   Cell["The model", "Section"],
   text["A genotype is a 1D cellular automaton rule. The phenotype is the pattern it grows from a seed. Fitness is lifetime: the number of steps until the pattern dies out. Patterns that never die count as unfit. Here: 2 colors, radius 2, left-right symmetric rules with the all-white neighborhood fixed to white, which leaves 19 free bits, 524,288 rules."],
   code["SetDirectory[\"" <> root <> "\"];\nGet[\"wl/Ruliobiology.wl\"];\nlifes = Import[\"out/sym-k2r2-seed-1.wxf\"];\nfin = Select[lifes, # < Infinity &];\n{Length[lifes], Length[fin], Max[fin]}"],

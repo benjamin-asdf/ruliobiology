@@ -48,6 +48,16 @@
       (str/trim (:out (sh/sh "git" "rev-parse" "--short" "HEAD")))
       ", " (str/trim (:out (sh/sh "date" "-Iseconds")))))
 
+;; ## Findings
+;;
+;; - **Exact targets get hard fast.** Out of 32 runs of 3000 mutations each, 31
+;;   hit lifetime 10 exactly, 19 hit 20, 5 hit 30, 1 hit 50, and none hit 75 or 100.
+;; - **The misses are traps, not slowness.** For every run that missed 50, no single
+;;   mutation gets closer, and most final rules have no neutral mutation either.
+;;   The neutral set Wolfram's evolution drifts through is a single rule here.
+;; - **This fits the sparse lifetime spectrum** of the companion post: when most
+;;   long lifetimes are holes, an exact long target usually sits in one.
+
 ;; ## The model
 ;;
 ;; A genotype is a 3-color, nearest-neighbor cellular automaton rule: 27 cases,

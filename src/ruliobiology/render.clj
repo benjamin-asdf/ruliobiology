@@ -13,7 +13,9 @@
    "evolvability-0" {:source-path "notebooks/evolvability_0.clj"
                      :base-target-path "posts/03-evolvability-0"}
    "evolvability-1" {:source-path "notebooks/evolvability_1.clj"
-                     :base-target-path "posts/03-evolvability-1"}})
+                     :base-target-path "posts/03-evolvability-1"}
+   "evolvability-2" {:source-path "notebooks/evolvability_2.clj"
+                     :base-target-path "posts/03-evolvability-2"}})
 
 (defn html-path [{:keys [source-path base-target-path]}]
   (str base-target-path "/"

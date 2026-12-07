@@ -69,6 +69,17 @@
       (str/trim (:out (sh/sh "git" "rev-parse" "--short" "HEAD")))
       ", " (str/trim (:out (sh/sh "date" "-Iseconds")))))
 
+;; ## Findings
+;;
+;; - **An M carried inside the genome collapses.** It drifts until it mutates about
+;;   one case, and evolution stalls: median final lifetime 4 against 700 for
+;;   Wolfram's fixed Mut. The collapse is drift, not adaptation: with Wolfram's
+;;   acceptance rule a failed mutation costs nothing, so nothing holds M in place.
+;; - **A separate M population, credited for improvements, does no harm but learns
+;;   nothing measurable.** An M that cannot see the organism can only learn what
+;;   holds for every organism, and which cases matter differs from rule to rule.
+;; - **Next:** an M that reads the organism, in [part 2](../03-evolvability-2/evolvability_2.html).
+
 ;; ## The model
 ;;
 ;; **Organisms (E).** E is the expressed genome, the genotype of the organism. Mut is the mutation operator, and M the mutation genome that encodes Mut when Mut is itself genetic. Here E is a rule: a symmetric 5-color, nearest-neighbor cellular

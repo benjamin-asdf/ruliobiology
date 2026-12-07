@@ -14,6 +14,20 @@
       (str/trim (:out (sh/sh "git" "rev-parse" "--short" "HEAD")))
       ", " (str/trim (:out (sh/sh "date" "-Iseconds")))))
 
+;; ## Findings so far
+;;
+;; - **Part 1, a parametric mutator:** an M inside the genome drifts into
+;;   mutating one case and evolution stalls; a separate, credited M population
+;;   learns nothing measurable, because it cannot see the organism.
+;; - **[Part 2, a mutation language](../03-evolvability-2/evolvability_2.html):**
+;;   once M can read how the organism develops, a separate M population selected
+;;   by credit finds better operators than Wolfram's and nearly doubles the median
+;;   lifetime (1489 against 816). It does so with a schedule: first mutate early
+;;   development, later spare it. Fixing M to the final operator does worse than
+;;   Wolfram's, so M has to keep evolving. A tournament between lineages still
+;;   outweighs every M.
+;;
+
 ;; Stephen Wolfram's minimal model of biological evolution
 ;; ([Why Does Biological Evolution Work?](https://writings.stephenwolfram.com/2024/05/why-does-biological-evolution-work-a-minimal-model-for-biological-evolution-and-other-adaptive-processes/), 2024;
 ;; [Endless Forms Most Beautiful and Most Wonderful](https://writings.stephenwolfram.com/2026/10/endless-forms-most-beautiful-and-most-wonderful-ruliobiology-and-the-theoretical-foundations-of-biological-form/), 2026)
@@ -62,7 +76,7 @@
 ;;
 ;; | Angle | Operator | Status |
 ;; |---|---|---|
-;; | 1. Meta-evolution | the mutation process evolves | [part 1](../03-evolvability-1/evolvability_1.html) published, part 2 next |
+;; | 1. Meta-evolution | the mutation process evolves | [part 1](../03-evolvability-1/evolvability_1.html) and [part 2](../03-evolvability-2/evolvability_2.html) published |
 ;; | 2. Modularity | none new: measure modules, then select for them | planned |
 ;; | 3. Symbiogenesis | merge two organisms into one: does that make divide and conquer possible? | planned |
 ;; | 4. Sex | recombine two genomes | planned |
@@ -157,11 +171,17 @@
 ;;   benchmarks came out the same way: evolved M against a frozen Mut, 2 wins, 4
 ;;   losses, 12 ties, and how E was selected mattered far more than M
 ;;   ([write-up](https://github.com/benjamin-asdf/clj-push3-play/blob/main/docs/propeller-recook.md)).
-;; - **Part 2: a mutation language.** M becomes a short program over the rule,
+;; - **[Part 2: a mutation language](../03-evolvability-2/evolvability_2.html).** M becomes a short program over the rule,
 ;;   with operations such as copy a case, permute colors, or mutate where a case
 ;;   fires late. It can then target what matters for each rule. When M also
 ;;   rewrites itself, this becomes autoconstructive evolution in Spector's sense,
-;;   and Chaitin's fixed mutation distribution becomes an evolving one.
+;;   and Chaitin's fixed mutation distribution becomes an evolving one. Result:
+;;   the separate M population, selected by credit, learns to mutate cases that
+;;   fire early in development first and late ones later, and speeds evolution up
+;;   (median final lifetime 1489 against 816); a fixed late-case operator does
+;;   worse than Wolfram's. An M inside the genome no longer collapses but
+;;   gains little, and a self-copying `dup` operation spreads like a transposon.
+;;   A tournament between lineages outweighs every M.
 ;; - **Part 3: M reads marks.** Third-order evolvability from my notes: M sees
 ;;   marks on E, such as how long each case has gone unchanged or whether the
 ;;   lineage is stagnating. An M that learns to spare old cases would be Wolfram's

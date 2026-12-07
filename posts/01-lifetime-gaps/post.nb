@@ -110814,14 +110814,22 @@ Biological Evolution Work?\" (2024)", "Subtitle"],
           BaselinePosition -> {1, 1}] & ), InterpretationFunction -> 
         (RowBox[{"Labeled", "[", RowBox[{#1, ",", #2, ",", 
              RowBox[{"{", "}"}]}], "]"}] & )]}, "RowWithSeparators"]], 
-   "Output"], Cell["Based on: commit 118b173, 2026-12-06T11:24:59+01:00", 
-   "Text"], Cell["The model", "Section"], Cell["A genotype is a 1D cellular \
-automaton rule. The phenotype is the pattern it grows from a seed. Fitness is \
-lifetime: the number of steps until the pattern dies out. Patterns that never \
-die count as unfit. Here: 2 colors, radius 2, left-right symmetric rules with \
-the all-white neighborhood fixed to white, which leaves 19 free bits, 524,288 \
-rules.", "Text"], Cell[BoxData["SetDirectory[\"/home/benj/repos/ruliobiology/\
-posts/01-lifetime-gaps/../..\"];\nGet[\"wl/Ruliobiology.wl\"];\nlifes = \
+   "Output"], Cell["Based on: commit 509f48d, 2026-12-07T11:05:09+01:00", 
+   "Text"], Cell["Findings", "Section"], Cell["The symmetric 2-color radius-2 \
+space reproduces Wolfram's numbers exactly: 77,624 finite-lifetime rules, \
+maximum lifetime 65.", "Text"], Cell["The lifetime spectrum has holes: above \
+lifetime 24 most values are never realized. The long-lived rules are rare \
+isolated points on a power-law tail, not a continuum.", "Text"], 
+  Cell["Richer seeds do not fill them: grown from two cells, the space has \
+its own holes, and both seeds together still miss 35 of the 41 lifetimes from \
+25 to 65.", "Text"], Cell["The model", "Section"], 
+  Cell["A genotype is a 1D cellular automaton rule. The phenotype is the \
+pattern it grows from a seed. Fitness is lifetime: the number of steps until \
+the pattern dies out. Patterns that never die count as unfit. Here: 2 colors, \
+radius 2, left-right symmetric rules with the all-white neighborhood fixed to \
+white, which leaves 19 free bits, 524,288 rules.", "Text"], 
+  Cell[BoxData["SetDirectory[\"/home/benj/repos/ruliobiology/posts/01-lifetim\
+e-gaps/../..\"];\nGet[\"wl/Ruliobiology.wl\"];\nlifes = \
 Import[\"out/sym-k2r2-seed-1.wxf\"];\nfin = Select[lifes, # < Infinity \
 &];\n{Length[lifes], Length[fin], Max[fin]}"], "Input"], 
   Cell[BoxData[RowBox[{"{", RowBox[{"524288", ",", "77624", ",", "65"}], 
