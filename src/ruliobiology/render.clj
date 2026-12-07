@@ -5,6 +5,7 @@
   (:require [scicloj.clay.v2.api :as clay]
             [wolframite.core :as wl]
             [ruliobiology.fold-code :as fold-code]
+            [ruliobiology.slim :as slim]
             [clojure.string :as str]))
 
 (def posts
@@ -28,7 +29,8 @@
                         :run-quarto false
                         :show false
                         :browse false}))
-    (fold-code/fold-file! (html-path spec)))
+    (fold-code/fold-file! (html-path spec))
+    (slim/slim-file! (html-path spec)))
   (wl/stop!)
   (shutdown-agents)
   (System/exit 0))
