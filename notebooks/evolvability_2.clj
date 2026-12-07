@@ -2,6 +2,17 @@
 ;;
 ;; ## Evolving the evolver, part 2: a mutation language
 ;;
+;; In Wolfram's minimal model of evolution, the organism (a cellular automaton
+;; rule) evolves, but the way it varies is fixed: one random point mutation at a
+;; time. *Evolving the evolver* makes that mutation process itself heritable and
+;; open to selection, so evolution can also improve how it searches. This is
+;; meta-evolution: selection acts not only on what an organism is, but on how it
+;; produces variants. The question is whether a lineage can learn to make
+;; mutations that more often lead somewhere, that is, whether evolvability can
+;; itself evolve. Three names run through the series: **E** is the organism's rule
+;; (the expressed genome), **Mut** is the mutation operator, and **M** is the
+;; genome that encodes Mut when Mut is itself evolving.
+;;
 ;; [Part 1](../03-evolvability-1/evolvability_1.html) gave the mutator a fixed
 ;; shape: a weight per rule case and a rate. That M could not see the organism, so
 ;; it could only learn what holds for every organism, and it learned nothing
