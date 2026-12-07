@@ -7,9 +7,11 @@ pattern, fitness = lifetime).
 The posts are published on my blog: [My Evolvability Angle on
 Ruliobiology](https://benjamin-schwerdtner.de/evolvability-angle-on-ruliobiology.html),
 with the [series
-overview](https://benjamin-schwerdtner.de/ruliobiology/03-evolvability-0/evolvability_0.html)
-and [part 1: a parametric
-mutator](https://benjamin-schwerdtner.de/ruliobiology/03-evolvability-1/evolvability_1.html).
+overview](https://benjamin-schwerdtner.de/ruliobiology/03-evolvability-0/evolvability_0.html),
+[part 1: a parametric
+mutator](https://benjamin-schwerdtner.de/ruliobiology/03-evolvability-1/evolvability_1.html)
+and [part 2: a mutation
+language](https://benjamin-schwerdtner.de/ruliobiology/03-evolvability-2/evolvability_2.html).
 More at [benjamin-schwerdtner.de](https://benjamin-schwerdtner.de/).
 
 Compute budget: every development iteration under 1 s, every final experiment
@@ -24,6 +26,7 @@ only read the cache.
 | `posts/02-exact-lifetime/exact_lifetime.html` | Clojure + Wolframite + Clay | Can adaptive evolution hit an exact lifetime? |
 | `posts/03-evolvability-0/evolvability_0.html` | Clay (text only) | My evolvability angle on ruliobiology: series overview (meta-evolution, modularity, symbiogenesis, sex, divide and conquer) |
 | `posts/03-evolvability-1/evolvability_1.html` | Clojure simulator + Wolframite + Clay | My evolvability angle on ruliobiology, part 1: what happens when the mutator itself evolves? |
+| `posts/03-evolvability-2/evolvability_2.html` | Clojure simulator + Wolframite + Clay | My evolvability angle on ruliobiology, part 2: a mutation language that reads the organism |
 
 ## Layout
 
@@ -50,6 +53,8 @@ clojure -M:dev -m ruliobiology.render
 clojure -M:dev -m ruliobiology.evolvability final
 clojure -M:dev -m ruliobiology.check-lifetime
 clojure -M:dev -m ruliobiology.render evolvability-1
+clojure -M:dev -m ruliobiology.evolvability-2 final   # part 2
+clojure -M:dev -m ruliobiology.render evolvability-2
 clojure -M:dev -m ruliobiology.render evolvability-0   # series overview
 ```
 
