@@ -639,6 +639,16 @@
 ;; - **A divided self.** Haig's analogy: conflict within the genome is like
 ;;   conflict within a person's mind, which puts the organism as one autonomous
 ;;   agent in doubt ([Okasha's review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8429164/)).
+;;   This fits my own view of psychology, where the mind is a population of
+;;   neuronal replicators: ensembles of neurons that "want to be active", and the
+;;   simplest selfish one, "activate everybody", is an epileptic seizure
+;;   ([Neuronal Ensemble Memetics](https://benjamin-schwerdtner.de/neuronal-ensemble-memetics-best-of.html)).
+;;   One mechanism I proposed for dreams works like a parliament: try out subsets
+;;   of cognition and reward the smallest one that still predicts, which punishes
+;;   the selfish memes that did not contribute
+;;   ([Dreams, Subsets and Neuronal Replicators](https://benjamin-schwerdtner.de/dreams-and-neuronal-replicators.html)).
+;;   `dup` in M, selfish genes in the genome and selfish memes in the mind would
+;;   then be the same problem at three levels.
 ;;
 ;; The mutation language can tell these apart. Give M an operation that acts on
 ;; other operations, for instance one that deletes a `dup` from the child's M,
