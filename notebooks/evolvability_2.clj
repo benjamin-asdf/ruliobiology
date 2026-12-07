@@ -113,11 +113,10 @@
 ;;   far as the evolving population itself and well beyond the random language
 ;;   (1172). The mix is mostly point mutations of cases that fire late or never,
 ;;   plus plain point mutations.
-;; - **There is no schedule (corrected).** An earlier version of this post said M
-;;   has to keep evolving, because the M population first favours early cases and
-;;   then late ones. The controls do not support that: replaying the M's at the
-;;   time they were held (1392) does no better than replaying them shuffled, and a
-;;   hand-written switch from early to late cases does badly (601). The fixed
+;; - **Timing does not matter.** The M population first favours point
+;;   mutations of early cases, then of late ones. But replaying the evolved M's at
+;;   the time they were held (1392) does no better than replaying them shuffled,
+;;   and a hand-written switch from early to late cases does badly (601). A fixed
 ;;   late-case operator (314) fails for lack of the mix, not of the timing.
 ;; - **Possibly new: operators that read development make it conserved.** Wolfram
 ;;   finds early development conserved along a lineage and explains it by the
@@ -401,7 +400,7 @@
        [m n] (take 5 (sort-by val > (frequencies (final-ms a))))]
    {:arm (arm-names a) :M (str/join ", " (map op-label m)) :count n}))
 
-;; ## 4. Does M have to keep evolving?
+;; ## 4. Is one operator enough?
 ;;
 ;; The split M's end up dominated by `point late`. If that one operator were all
 ;; that mattered, a fixed Mut of `[[:point :late]]` would do as well. It does not:
@@ -433,10 +432,8 @@
 ;; its organism's early development is poor, it can never repair it. The lineages
 ;; whose early development happens to be good climb fast (the 59 that reach
 ;; lifetime 1000 do so in a median of 437 attempts, faster than the fixed Mut's
-;; 741), and the rest are stuck.
-
-;; The schedule reading of this section does not survive the controls of the
-;; next section.
+;; 741), and the rest are stuck. Whether the shift over time matters, or only the
+;; mix of operations, is what the controls of the next section test.
 
 ;; ## 5. Controls: what does selection on M add?
 ;;
@@ -493,8 +490,8 @@
 ;; about as far as the evolving population (1489): selection on M found a better
 ;; mix of operations, and that is all it found. Timing adds nothing: replayed at
 ;; their time the M's reach 1392, and the hand schedule, early cases first, does
-;; worse than Wolfram's operator. Section 4's schedule was a reading of the
-;; population's history, not a cause of its success.
+;; worse than Wolfram's operator. The shift from early to late cases in section 4
+;; is a record of the population's history, not the cause of its success.
 ;;
 ;; **Conserved development.** Wolfram's measure from
 ;; [Endless Forms](https://writings.stephenwolfram.com/2026/10/endless-forms-most-beautiful-and-most-wonderful-ruliobiology-and-the-theoretical-foundations-of-biological-form/#conservation-of-development-in-rulioorganisms):
@@ -553,14 +550,12 @@
 ;;   pattern Wolfram describes as conserved early development, here produced as a
 ;;   preference of M rather than observed in E. It works only because the operation
 ;;   reads each organism's own development, which a parametric M could not.
-;; - **M does not have to keep evolving (corrected).** The preference shifts
-;;   from early to late cases as the organisms grow older, and the fixed `point
-;;   late` operator, the end point of that shift, does worse than Wolfram's
-;;   (median 314 against 816). An earlier version of this post concluded that the
-;;   M population supplies a schedule. Section 5 says otherwise: the evolved M's
-;;   replayed in shuffled order do as well as the evolving population, and a hand
-;;   schedule from early to late cases does badly. What `point late` alone lacks
-;;   is the rest of the mix.
+;; - **One operator is not enough, but no schedule is needed.** The preference
+;;   shifts from early to late cases as the organisms grow older, and the fixed
+;;   `point late` operator, the end point of that shift, does worse than
+;;   Wolfram's (median 314 against 816). Yet the evolved M's replayed in shuffled
+;;   order do as well as the evolving population, and a hand schedule from early
+;;   to late cases does badly. What `point late` alone lacks is the rest of the mix.
 ;; - **Conserved development may come from the mutation process.** Operators
 ;;   that read development leave a median of 26 to 35 initial rows unchanged over
 ;;   a lineage's later breakthroughs, against 5 for Wolfram's operator. Wolfram
