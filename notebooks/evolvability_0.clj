@@ -20,12 +20,17 @@
 ;;   mutating one case and evolution stalls; a separate, credited M population
 ;;   learns nothing measurable, because it cannot see the organism.
 ;; - **[Part 2, a mutation language](../03-evolvability-2/evolvability_2.html):**
-;;   once M can read how the organism develops, a separate M population selected
-;;   by credit finds better operators than Wolfram's and nearly doubles the median
-;;   lifetime (1489 against 816). It does so with a schedule: first mutate early
-;;   development, later spare it. Fixing M to the final operator does worse than
-;;   Wolfram's, so M has to keep evolving. A tournament between lineages still
-;;   outweighs every M.
+;;   a separate M population, selected by credit, nearly doubles the median
+;;   lifetime (1489 against 816). Most of that is not new: Wolfram reports that
+;;   several mutations per step help ([2025, appendix](https://writings.stephenwolfram.com/2025/11/whats-special-about-life-bulk-orchestration-and-the-rulial-ensemble-in-biology-and-beyond/#appendix-different-adaptive-strategies)),
+;;   and two point mutations per attempt alone reach 1155. What selection on M
+;;   adds is a better mix of operations (1463 replayed, against 1172 for random M's
+;;   from the same language), with no schedule. Possibly new: operators that read
+;;   development leave far more of early development unchanged (26 to 35 rows
+;;   against 5), so the conserved development Wolfram explains by selection on E
+;;   ([2026](https://writings.stephenwolfram.com/2026/10/endless-forms-most-beautiful-and-most-wonderful-ruliobiology-and-the-theoretical-foundations-of-biological-form/#conservation-of-development-in-rulioorganisms)) can also
+;;   come from the mutation process. A tournament between lineages still outweighs
+;;   every M.
 ;;
 
 ;; Stephen Wolfram's minimal model of biological evolution
@@ -176,12 +181,14 @@
 ;;   fires late. It can then target what matters for each rule. When M also
 ;;   rewrites itself, this becomes autoconstructive evolution in Spector's sense,
 ;;   and Chaitin's fixed mutation distribution becomes an evolving one. Result:
-;;   the separate M population, selected by credit, learns to mutate cases that
-;;   fire early in development first and late ones later, and speeds evolution up
-;;   (median final lifetime 1489 against 816); a fixed late-case operator does
-;;   worse than Wolfram's. An M inside the genome no longer collapses but
-;;   gains little, and a self-copying `dup` operation spreads like a transposon.
-;;   A tournament between lineages outweighs every M.
+;;   the separate M population, selected by credit, speeds evolution up (median
+;;   final lifetime 1489 against 816), but mostly by making more than one change
+;;   per attempt, which Wolfram already showed helps; selection on M adds a better
+;;   mix of operations. Those operations spare early development, which may be a
+;;   new route to the conserved development Wolfram describes. An M inside the
+;;   genome no longer collapses but gains little, and a self-copying `dup`
+;;   operation spreads like a transposon. A tournament between lineages outweighs
+;;   every M.
 ;; - **Part 3: M reads marks.** Third-order evolvability from my notes: M sees
 ;;   marks on E, such as how long each case has gone unchanged or whether the
 ;;   lineage is stagnating. An M that learns to spare old cases would be Wolfram's
