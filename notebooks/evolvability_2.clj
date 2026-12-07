@@ -509,8 +509,9 @@
         :let [ds (keep :depth (apply concat (get-in hard [:conservation a])))]]
     [(arm-names a) (median ds) (count ds)])})
 
-;; Wolfram's operator conserves a median of 5 rows, two point mutations 7. Every
-;; arm with class-targeted operations conserves far more: 26 for the random
+;; Wolfram's operator conserves a median of 5 rows, two point mutations 7. The
+;; arms with class-targeted operations conserve far more, except the fixed
+;; late-case operator (see below): 26 for the random
 ;; language, 31 to 35 for the evolved M's, 60 (the whole window) for the hand
 ;; schedule, which after attempt 200 only touches late cases. Some of this holds by
 ;; construction: a case that does not fire in the first 30 steps cannot change
