@@ -27,6 +27,7 @@ only read the cache.
 | `posts/03-evolvability-0/evolvability_0.html` | Clay (text only) | My evolvability angle on ruliobiology: series overview (meta-evolution, modularity, symbiogenesis, sex, divide and conquer) |
 | `posts/03-evolvability-1/evolvability_1.html` | Clojure simulator + Wolframite + Clay | My evolvability angle on ruliobiology, part 1: what happens when the mutator itself evolves? |
 | `posts/03-evolvability-2/evolvability_2.html` | Clojure simulator + Wolframite + Clay | My evolvability angle on ruliobiology, part 2: a mutation language that reads the organism |
+| `posts/04-recombination-schemes/recombination.html` | Clojure simulator + Wolframite + Clay | The space of all possible recombination schemes: sex and symbiogenesis by enumeration: three scheme families (4,311 schemes on 552 crosses), every possible child of 22 cousin pairs, all small finite-state machines, then adaptive evolution |
 
 ## Layout
 
@@ -56,6 +57,12 @@ clojure -M:dev -m ruliobiology.render evolvability-1
 clojure -M:dev -m ruliobiology.evolvability-2 final   # part 2
 clojure -M:dev -m ruliobiology.render evolvability-2
 clojure -M:dev -m ruliobiology.render evolvability-0   # series overview
+
+# Post 4: enumeration about 6 min, evolution test about 9 min (dev: replace final with dev), render
+clojure -M:dev -m ruliobiology.recombination final
+clojure -M:dev -m ruliobiology.recombination final evolution
+clojure -M:dev -m ruliobiology.recombination-complete final   # all children of cousin pairs, all small machines, about 2 min
+clojure -M:dev -m ruliobiology.render recombination
 ```
 
 `scripts/check_symmetric_k2r2.wls` reproduces Wolfram's published count (77,624
